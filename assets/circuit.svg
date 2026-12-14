@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <g stroke="#E7C56A" stroke-width="0.8">
+    <path d="M0 36 H42"/>
+    <path d="M42 36 V12"/>
+    <path d="M78 0 V48"/>
+    <path d="M78 48 H132"/>
+    <path d="M132 48 V96"/>
+    <path d="M180 96 H150"/>
+    <path d="M36 180 V138"/>
+    <path d="M36 138 H0"/>
+    <path d="M108 180 V132 H168"/>
+    <path d="M96 96 H60 V150"/>
+  </g>
+  <g fill="#E7C56A">
+    <rect x="40" y="34" width="4" height="4"/>
+    <rect x="76" y="46" width="4" height="4"/>
+    <rect x="130" y="94" width="4" height="4"/>
+    <rect x="34" y="136" width="4" height="4"/>
+  </g>
+  <circle cx="108" cy="132" r="2.2" fill="#7B3FE4"/>
+</svg>

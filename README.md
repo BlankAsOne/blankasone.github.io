@@ -1,6 +1,6 @@
-# BlankAsOne | Hall of Fame
+# Blank | Hall of Fame
 
-Static trophy room for BlankAsOne (display name Blank). It is plain HTML, CSS, and a little JavaScript. There is no build step and no server. Opening `index.html` is enough, and the same files publish on GitHub Pages.
+Static trophy room for Blank (handle BlankAsOne). We present as Blank everywhere; BlankAsOne is only the @handle. It is plain HTML, CSS, and a little JavaScript. There is no build step and no server. Opening `index.html` is enough, and the same files publish on GitHub Pages.
 
 The public name is Blank, handle BlankAsOne. The duo is Blank, written 「　」. The line "Blank never loses." is the motto. The goal line is the aspiration: rank 1 and 100% in every game we play.
 

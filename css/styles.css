@@ -944,7 +944,8 @@ h2 {
   font-weight: 500;
   font-size: 1.35rem;
   line-height: 1;
-  letter-spacing: 0;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
   color: var(--gold);
 }
 
@@ -971,4 +972,13 @@ h2 {
   .hero-name .hero-br:first-child {
     margin-left: -0.4em;
   }
+}
+
+.mark,
+.footer-mark {
+  letter-spacing: 0.3em;
+}
+
+.footer-mark {
+  text-indent: 0.3em;
 }

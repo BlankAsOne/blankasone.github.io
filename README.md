@@ -83,4 +83,4 @@ The Open Graph and Twitter image point at `https://blankasone.github.io/assets/o
 
 ## Links
 
-The Find section is currently hidden (commented out in index.html) until the BlankAsOne profiles are live. It lists the public profiles in a fixed order: X, YouTube, Twitch, Kick, Bluesky, Speedrun.com, Chess.com, Lichess, Steam. The Bluesky URL is a placeholder. A `TODO` comment in `index.html` marks that anchor.
+The Find Blank section is live in `index.html`. It lists the public profiles in this order: X, YouTube, Kick, Bluesky, Speedrun.com, Chess.com, Lichess, itch.io, Linktree. Every link uses the BlankAsOne handle.

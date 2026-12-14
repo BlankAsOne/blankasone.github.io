@@ -22,7 +22,7 @@ window.BLANK_HALL = {
           "src": "assets/proofs/001-nightreign-proof-1.jpg",
           "alt": "Steam achievements page for ELDEN RING NIGHTREIGN, part 1 of 5. It shows 37 of 37 achievements unlocked, 100 percent, with Nightreign and A Champion's Path unlocked June 28, 2026, 6:28 PM.",
           "width": 1240,
-          "height": 860
+          "height": 972
         },
         {
           "src": "assets/proofs/001-nightreign-proof-2.jpg",

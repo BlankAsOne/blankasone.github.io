@@ -19,16 +19,34 @@ window.BLANK_HALL = {
       "stats": "543 hours played",
       "proofs": [
         {
-          "src": "assets/proofs/001-nightreign-newest-unlocks.jpg",
-          "alt": "Steam achievements page for ELDEN RING NIGHTREIGN on the Blank profile. It shows 37 of 37 achievements unlocked, 100 percent. The Nightreign achievement is timestamped June 28, 2026, 6:28 PM.",
-          "width": 1920,
-          "height": 1090
+          "src": "assets/proofs/001-nightreign-proof-1.jpg",
+          "alt": "Steam achievements page for ELDEN RING NIGHTREIGN on the Blank profile, part 1 of 5. It shows 37 of 37 achievements unlocked, 100 percent, with Nightreign and A Champion's Path unlocked June 28, 2026, 6:28 PM.",
+          "width": 1240,
+          "height": 1075
         },
         {
-          "src": "assets/proofs/001-nightreign-first-unlocks.jpg",
-          "alt": "Steam achievement list for ELDEN RING NIGHTREIGN. The Shrouded Roundtable Hold is timestamped May 29, 2025, 9:21 PM, and the locked achievements count is zero.",
-          "width": 1920,
-          "height": 1070
+          "src": "assets/proofs/001-nightreign-proof-2.jpg",
+          "alt": "Steam achievement list for ELDEN RING NIGHTREIGN, part 2 of 5, showing more unlocked achievements with their unlock dates.",
+          "width": 1240,
+          "height": 1075
+        },
+        {
+          "src": "assets/proofs/001-nightreign-proof-3.jpg",
+          "alt": "Steam achievement list for ELDEN RING NIGHTREIGN, part 3 of 5, showing more unlocked achievements with their unlock dates.",
+          "width": 1240,
+          "height": 1075
+        },
+        {
+          "src": "assets/proofs/001-nightreign-proof-4.jpg",
+          "alt": "Steam achievement list for ELDEN RING NIGHTREIGN, part 4 of 5, showing more unlocked achievements with their unlock dates.",
+          "width": 1240,
+          "height": 1075
+        },
+        {
+          "src": "assets/proofs/001-nightreign-proof-5.jpg",
+          "alt": "Steam achievement list for ELDEN RING NIGHTREIGN, part 5 of 5. The earliest unlock, The Shrouded Roundtable Hold, is timestamped May 29, 2025, 9:21 PM, and locked achievements are zero.",
+          "width": 1240,
+          "height": 770
         }
       ]
     }

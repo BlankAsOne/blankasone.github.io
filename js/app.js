@@ -1,4 +1,4 @@
-/* Renders Hall of Fame cards from window.BLANK_HALL and opens proof screenshots. */
+/* Renders Hall of Feats cards from window.BLANK_HALL and opens proof screenshots. */
 (function () {
   var REQUIRED = ["id", "game", "feat", "date", "time", "platform", "stats"];
 
@@ -229,7 +229,7 @@
     var data = window.BLANK_HALL;
     if (!mount) return;
     if (!data || !Array.isArray(data.feats)) {
-      mount.replaceChildren(el("p", "empty", "The Hall of Fame could not be loaded."));
+      mount.replaceChildren(el("p", "empty", "The Hall of Feats could not be loaded."));
       return;
     }
 
@@ -238,7 +238,7 @@
     data.feats.forEach(function (feat) {
       if (!isComplete(feat) || seen[feat.id]) {
         if (window.console && console.warn) {
-          console.warn("Skipping incomplete Hall of Fame entry", feat && feat.id ? feat.id : "");
+          console.warn("Skipping incomplete Hall of Feats entry", feat && feat.id ? feat.id : "");
         }
         return;
       }

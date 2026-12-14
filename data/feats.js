@@ -1,4 +1,4 @@
-/* Blank Hall of Fame
+/* Blank Hall of Feats
    This is the only file the cards read.
    Add a finished feat by putting a new object at the top of feats.
    The file order is the page order.

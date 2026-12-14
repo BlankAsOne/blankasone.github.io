@@ -1,4 +1,4 @@
-# Blank | Hall of Fame
+# Blank | Hall of Feats
 
 Static trophy room for Blank (handle BlankAsOne). We present as Blank everywhere; BlankAsOne is only the @handle. It is plain HTML, CSS, and a little JavaScript. There is no build step and no server. Opening `index.html` is enough, and the same files publish on GitHub Pages.
 
@@ -54,7 +54,7 @@ Replace every placeholder before saving. Do not leave this example in the file.
 - The public name is Blank / BlankAsOne. Do not add a real name, a location, or a personal email. That includes meta tags, alt text, and code comments.
 - Blank is the duo, two players as one. The duo line reads "We are Blank. Never one without the other." Never split it into a player and an advisor. The mark is 「　」.
 - "Blank never loses." stays a motto. Do not present it as a match record. Do not claim an undefeated run, zero losses, or rank 1 as a result that was earned. Rank 1 on this page is either the goal, or the rule for a future verified finish.
-- The Hall of Fame is the only record on the site. Finished, proven feats only.
+- The Hall of Feats is the only record on the site. Finished, proven feats only.
 
 The 「　」 mark is set in a small subset of Noto Sans JP, under the SIL Open Font License. The license is in `assets/fonts/OFL.txt`.
 

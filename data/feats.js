@@ -20,7 +20,7 @@ window.BLANK_HALL = {
       "proofs": [
         {
           "src": "assets/proofs/001-nightreign-proof-1.jpg",
-          "alt": "Steam achievements page for ELDEN RING NIGHTREIGN, part 1 of 5. It shows 37 of 37 achievements unlocked, 100 percent, with Nightreign and A Champion's Path unlocked June 28, 2026, 6:28 PM.",
+          "alt": "Steam achievements page for ELDEN RING NIGHTREIGN, part 1 of 5. It shows 37 of 37 achievements unlocked, 100 percent, with Nightreign and A Champion's Path unlocked June 28, 2026, 6:28 PM. Global stats show Nightreign was earned by 15.9 percent of players.",
           "width": 1240,
           "height": 972
         },

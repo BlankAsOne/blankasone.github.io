@@ -52,7 +52,7 @@ Replace every placeholder before saving. Do not leave this example in the file.
 ## Brand rules
 
 - The public name is Blank / BlankAsOne. Do not add a real name, a location, or a personal email. That includes meta tags, alt text, and code comments.
-- Blank is the duo, two players as one. The duo line reads "We are Blank. Never one without the other." Never split it into a player and an advisor. The mark is 「　」.
+- Blank is the duo, two players as one. The duo line reads "Never one without the other." (Jordan dropped "We are Blank." on Dec 14, 2026 because BLANK sits right above it) Never split it into a player and an advisor. The mark is 「　」.
 - "Blank never loses." stays a motto. Do not present it as a match record. Do not claim an undefeated run, zero losses, or rank 1 as a result that was earned. Rank 1 on this page is either the goal, or the rule for a future verified finish.
 - The Hall of Feats is the only record on the site. Finished, proven feats only.
 

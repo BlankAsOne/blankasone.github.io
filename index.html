@@ -137,6 +137,9 @@
         <h2 id="hall-title">Hall of Feats</h2>
         <p class="lede">A feat is added only after it is finished, with proof. That means a full clear, or a rank 1 finish.</p>
         <p class="count" id="feat-count"></p>
+        <div class="library">
+          <div class="lib-bar" id="hall-letters" role="group" aria-label="Filter games by first letter"></div>
+        </div>
         <div id="hall-list">
           <noscript>
             <p class="empty">JavaScript is required to read the Hall of Feats data file.</p>
@@ -277,6 +280,14 @@
       <button type="button" id="lightbox-zoom" aria-pressed="false">Actual size</button>
       <button type="button" id="lightbox-next">Next</button>
     </div>
+  </dialog>
+
+  <dialog id="feat-view" class="feat-view" aria-labelledby="feat-view-title">
+    <div class="feat-view-head">
+      <p class="feat-view-kicker"><span lang="ja" translate="no">「　」</span> Hall of Feats</p>
+      <button type="button" class="lightbox-close" id="feat-view-close">Close</button>
+    </div>
+    <div class="feat-view-body" id="feat-view-body"></div>
   </dialog>
 
   <script src="data/feats.js"></script>

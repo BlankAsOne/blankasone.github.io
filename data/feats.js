@@ -1,22 +1,43 @@
-/* Blank Hall of Feats
-   This is the only file the cards read.
-   Add a finished feat by putting a new object at the top of feats.
-   The file order is the page order.
-   Every field below is required. A blank field is not shown.
-   proofs needs at least one image. src must start with assets/ and must not contain "..".
-   alt must say what the screenshot shows.
-   List a feat only after it is finished and proven: a full clear, or a rank 1 finish.
+/* Blank Hall of Feats: library data
+   This is the only data file the Hall of Feats library reads.
+   The library sorts games A-Z by title on its own, so the order in this file does not matter.
+
+   VERIFIED ONLY. An entry shows in the Hall only when "verified" is true AND every
+   required field is filled AND it has at least one proof image. Anything else is skipped.
+
+   To add a verified game:
+     1. Save its portrait cover art (2:3, e.g. 600x900) as assets/covers/<id>-<slug>.jpg
+     2. Save the proof screenshots in assets/proofs/
+     3. Copy the entry below, fill every field, set "verified": true
+     4. Reload index.html: the cover appears in its A-Z spot and its letter lights up.
+
+   Required: id, verified, game, feat, date, time, platform, stats, proofs[]
+   Optional: cover {src, alt, width, height} (a styled title capsule is drawn if missing),
+             tags[] (category chips, e.g. "100% completion"), proofType, verifiedOn (YYYY-MM-DD),
+             details (one or two sentences shown in the feat view).
+   Image src values must start with assets/ and must not contain "..".
 */
 window.BLANK_HALL = {
   "feats": [
     {
       "id": "001",
+      "verified": true,
       "game": "ELDEN RING NIGHTREIGN",
       "feat": "100% achievements (37/37)",
       "date": "2026-06-28",
       "time": "6:28 PM ET",
       "platform": "Steam (PC)",
       "stats": "543 hours played",
+      "tags": ["Full clear", "100% achievements"],
+      "proofType": "Steam achievements page screenshots",
+      "verifiedOn": "2026-12-13",
+      "details": "All 37 Steam achievements unlocked. The final two, Nightreign and A Champion's Path, unlocked together.",
+      "cover": {
+        "src": "assets/covers/001-elden-ring-nightreign.jpg",
+        "alt": "ELDEN RING NIGHTREIGN cover art.",
+        "width": 600,
+        "height": 900
+      },
       "proofs": [
         {
           "src": "assets/proofs/001-nightreign-proof-1.jpg",

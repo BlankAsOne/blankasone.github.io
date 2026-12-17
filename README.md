@@ -4,27 +4,42 @@ Static trophy room for Blank (handle BlankAsOne). We present as Blank everywhere
 
 The public name is Blank, handle BlankAsOne. The duo is Blank, written 「　」. The line "Blank never loses." is the motto. The goal line is the aspiration: rank 1 and 100% in every game we play.
 
+## Hall of Feats library (Dec 16, 2026)
+
+The Hall of Feats is an A-Z cover-art library, like a Steam Big Picture library. Games show as portrait 2:3 cover tiles, sorted A-Z by title (a leading "The", "A" or "An" is ignored). The bar above the shelf has **All** plus **A-Z**; **#** appears only when a title starts with a number. Letters with a verified game are clickable, the rest are muted. Clicking a cover (or pressing Enter on it) opens the feat view: cover, title, platform, tags, the feat, date, verified-on date, proof type, and the proof gallery. Each proof opens full size in the lightbox. Close, Escape and a backdrop click close the view. `#feat-<id>` links straight to a game's feat view.
+
 ## Add a verified feat
 
-Cards are rendered from one file, `data/feats.js`. The value is JSON assigned to `window.BLANK_HALL`, so the page can be opened from disk and from GitHub Pages.
+The library is rendered from one file, `data/feats.js`. The value is JSON assigned to `window.BLANK_HALL`, so the page can be opened from disk and from GitHub Pages. The file order does not matter; the page sorts A-Z.
 
-1. Put the proof image in `assets/proofs/`. JPEG or PNG is fine. Keep the full screenshot, and write it without personal metadata.
-2. Open `data/feats.js`.
-3. Add an object at the **top** of the `feats` array. The file order is the page order.
-4. Fill every field. An entry with a blank field is skipped and does not appear.
-5. Reload `index.html` and open each proof.
+**Verified only.** An entry appears only if `"verified": true`, every required field is filled, and it has at least one proof image. Anything else is skipped. Never add a game that is still underway or has no proof.
 
-A listing belongs here only after the feat is finished and you can show proof. That means a full clear, or a rank 1 finish. Do not add a game that is still underway.
+1. Save the portrait cover art (2:3, for example 600x900) as `assets/covers/<id>-<slug>.jpg`. If there is no cover yet, leave `cover` out and a styled title capsule is drawn instead.
+2. Put the proof images in `assets/proofs/`. JPEG or PNG is fine. Keep the full screenshot, without personal metadata.
+3. Open `data/feats.js` and add one object to the `feats` array.
+4. Fill every required field and set `"verified": true`.
+5. Reload `index.html`. The cover shows in its A-Z spot and its letter lights up. Open the feat view and each proof.
 
 ```js
 {
   "id": "002",
+  "verified": true,
   "game": "Game name",
   "feat": "What was finished",
   "date": "YYYY-MM-DD",
   "time": "6:28 PM ET",
   "platform": "Platform",
   "stats": "The numbers worth keeping",
+  "tags": ["Full clear"],
+  "proofType": "Trophy screen photo",
+  "verifiedOn": "YYYY-MM-DD",
+  "details": "One or two sentences about the feat.",
+  "cover": {
+    "src": "assets/covers/002-example.jpg",
+    "alt": "Game name cover art.",
+    "width": 600,
+    "height": 900
+  },
   "proofs": [
     {
       "src": "assets/proofs/002-example.jpg",
@@ -40,14 +55,20 @@ Replace every placeholder before saving. Do not leave this example in the file.
 
 | Field | What to put |
 | --- | --- |
-| `id` | A unique catalog number, such as `002`. Letters, numbers, `_`, and `-` only. It becomes the card anchor `#feat-002`. |
-| `game` | The game's name, in the casing you want on the card. |
+| `id` | A unique catalog number, such as `002`. Letters, numbers, `_`, and `-` only. It becomes the anchor `#feat-002`. |
+| `verified` | `true` only after the feat is finished and proven. |
+| `game` | The game's name, in the casing you want shown. |
 | `feat` | The finished result, such as a full achievement clear. |
-| `date` | `YYYY-MM-DD`. |
+| `date` | `YYYY-MM-DD`, when the feat was completed. |
 | `time` | The clock time as it should be read, including the timezone abbreviation. |
-| `platform` | Where it was played. |
+| `platform` | Where it was played. Shown as a badge. |
 | `stats` | Hours, score, or whatever number belongs with the feat. |
 | `proofs` | One or more images. `src` must start with `assets/` and must not contain `..`. `alt` must describe what the picture shows. `width` and `height` are the pixel size of the file. |
+| `cover` | Optional. Portrait cover art, same `src` rules as proofs. |
+| `tags` | Optional. Short category chips. |
+| `proofType` | Optional. What kind of proof it is. |
+| `verifiedOn` | Optional. `YYYY-MM-DD`, when the proof was checked. |
+| `details` | Optional. A sentence or two shown under the feat. |
 
 ## Brand rules
 
@@ -66,7 +87,7 @@ Double-click `index.html`, or from this folder run:
 python3 -m http.server
 ```
 
-Then open the address it prints. Confirm the new card shows the game, feat, date, platform, stats, and proof, and that the proof opens.
+Then open the address it prints. Confirm the new cover shows in the library, and that its feat view shows the game, feat, date, platform, stats, and proof, and that the proof opens.
 
 ## Deploy on GitHub Pages
 

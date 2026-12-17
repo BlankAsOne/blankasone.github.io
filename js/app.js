@@ -1,6 +1,11 @@
-/* Renders Hall of Feats cards from window.BLANK_HALL and opens proof screenshots. */
+/* Blank Hall of Feats: Steam Big Picture-style A-Z cover-art library.
+   Reads window.BLANK_HALL (data/feats.js), shows verified games only,
+   opens a feat view per game, and opens proofs full-size in the lightbox. */
 (function () {
+  "use strict";
+
   var REQUIRED = ["id", "game", "feat", "date", "time", "platform", "stats"];
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -19,8 +24,9 @@
       src.indexOf("..") === -1;
   }
 
-  function isComplete(feat) {
+  function isVerified(feat) {
     if (!feat || typeof feat !== "object") return false;
+    if (feat.verified !== true) return false;
     var i;
     for (i = 0; i < REQUIRED.length; i += 1) {
       if (!filled(feat[REQUIRED[i]])) return false;
@@ -35,111 +41,304 @@
     return true;
   }
 
+  function sortTitle(game) {
+    return game.trim().replace(/^(the|a|an)\s+/i, "");
+  }
+
+  function letterOf(game) {
+    var first = sortTitle(game).charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(first) ? first : "#";
+  }
+
+  function byTitle(a, b) {
+    return sortTitle(a.game).localeCompare(sortTitle(b.game), "en", { sensitivity: "base", numeric: true }) ||
+      a.id.localeCompare(b.id);
+  }
+
+  function formatDate(date) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
+    if (!match) return date || "";
+    var utc = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+    }).format(utc);
+  }
+
   function formatWhen(date, time) {
-    var text = date;
-    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    if (match) {
-      var utc = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-      text = new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC"
-      }).format(utc);
-    }
+    var text = formatDate(date);
     if (time) text += ", " + time;
     return text;
   }
 
-  function addFact(list, label, node) {
-    var pair = el("div");
-    pair.append(el("dt", null, label));
-    var value = el("dd");
-    value.append(node);
-    pair.append(value);
-    list.append(pair);
+  function hasCover(feat) {
+    return feat.cover && typeof feat.cover === "object" && safeSrc(feat.cover.src);
   }
 
-  function renderHall(mount, feats) {
-    mount.replaceChildren();
-    if (!feats.length) {
-      mount.append(el("p", "empty", "No verified feats are on file yet."));
-      return;
+  /* ---------- Cover art (or a styled title capsule if no cover is set) ---------- */
+  function coverNode(feat, className) {
+    if (hasCover(feat)) {
+      var img = document.createElement("img");
+      img.className = className;
+      img.src = feat.cover.src;
+      img.alt = filled(feat.cover.alt) ? feat.cover.alt.trim() : feat.game + " cover art.";
+      img.width = typeof feat.cover.width === "number" ? feat.cover.width : 600;
+      img.height = typeof feat.cover.height === "number" ? feat.cover.height : 900;
+      img.decoding = "async";
+      img.loading = "lazy";
+      return img;
     }
-    feats.forEach(function (feat, featIndex) {
-      var article = el("article", "card");
-      article.id = "feat-" + feat.id;
+    var fallback = el("div", className + " lib-fallback");
+    fallback.setAttribute("role", "img");
+    fallback.setAttribute("aria-label", feat.game + " (cover art not added yet)");
+    fallback.append(el("span", "lib-fallback-mark", "\u300C\u3000\u300D"));
+    fallback.append(el("span", "lib-fallback-title", feat.game));
+    return fallback;
+  }
 
-      var copy = el("div", "card-copy");
-      var top = el("div", "card-top");
-      var entry = el("p", "entry");
-      entry.append(el("span", "lbl", "Entry"));
-      entry.append(document.createTextNode(feat.id));
-      top.append(entry);
-      top.append(el("p", "verified", "Verified"));
-      copy.append(top);
+  /* ---------- Hover: float forward + mouse-tracking 3D tilt + sheen ---------- */
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var finePointer = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+  var MAX_TILT = 9; /* degrees */
 
-      var heading = el("h3", "game", feat.game);
-      heading.id = "game-" + feat.id;
-      article.setAttribute("aria-labelledby", heading.id);
-      copy.append(heading);
-
-      var featField = el("div", "field");
-      featField.append(el("p", "lbl", "Feat"));
-      featField.append(el("p", "feat-value", feat.feat));
-      copy.append(featField);
-
-      var facts = el("dl", "facts");
-      var when = document.createElement("time");
-      when.dateTime = feat.date;
-      when.textContent = formatWhen(feat.date, feat.time);
-      addFact(facts, "Date", when);
-      addFact(facts, "Platform", document.createTextNode(feat.platform));
-      addFact(facts, "Stats", document.createTextNode(feat.stats));
-      copy.append(facts);
-
-      var proofs = el("div", "proofs");
-      proofs.append(el("p", "lbl", "Proof"));
-      feat.proofs.forEach(function (proof, proofIndex) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "proof";
-        button.setAttribute("aria-haspopup", "dialog");
-        var image = document.createElement("img");
-        image.src = proof.src;
-        image.alt = proof.alt.trim();
-        image.decoding = "async";
-        if (featIndex === 0 && proofIndex === 0) image.loading = "eager";
-        else image.loading = "lazy";
-        if (typeof proof.width === "number") image.width = proof.width;
-        if (typeof proof.height === "number") image.height = proof.height;
-        button.append(image);
-        button.append(el(
-          "span",
-          "proof-view",
-          "View proof " + (proofIndex + 1) + " of " + feat.proofs.length
-        ));
-        button.addEventListener("click", function () {
-          openLightbox(feat, proofIndex);
-        });
-        proofs.append(button);
+  function addTilt(button, art) {
+    var frame = 0;
+    function reset() {
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      button.classList.remove("is-tilting");
+      art.style.removeProperty("--rx");
+      art.style.removeProperty("--ry");
+      art.style.removeProperty("--mx");
+      art.style.removeProperty("--my");
+    }
+    button.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch") return;
+      if (reduceMotion && reduceMotion.matches) return;
+      if (finePointer && !finePointer.matches) return;
+      var rect = art.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      var y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(function () {
+        frame = 0;
+        button.classList.add("is-tilting");
+        art.style.setProperty("--ry", ((x - 0.5) * 2 * MAX_TILT).toFixed(2) + "deg");
+        art.style.setProperty("--rx", ((0.5 - y) * 2 * MAX_TILT).toFixed(2) + "deg");
+        art.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        art.style.setProperty("--my", (y * 100).toFixed(1) + "%");
       });
+    });
+    button.addEventListener("pointerleave", reset);
+    button.addEventListener("blur", reset);
+    button.addEventListener("click", reset);
+  }
 
-      article.append(copy, proofs);
-      mount.append(article);
+  /* ---------- Library ---------- */
+  var state = { feats: [], filter: "ALL", letters: {} };
+
+  function renderFilters(bar) {
+    bar.replaceChildren();
+    var counts = {};
+    state.feats.forEach(function (feat) {
+      var l = letterOf(feat.game);
+      counts[l] = (counts[l] || 0) + 1;
+    });
+    var keys = ["ALL"].concat(counts["#"] ? ["#"] : [], LETTERS);
+    keys.forEach(function (key) {
+      var active = key === "ALL" ? state.feats.length > 0 : !!counts[key];
+      var button = el("button", "lib-letter", key === "ALL" ? "All" : key);
+      button.type = "button";
+      button.dataset.letter = key;
+      var selected = state.filter === key;
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+      if (selected) button.classList.add("is-selected");
+      if (!active) {
+        button.disabled = true;
+        button.setAttribute("aria-label", (key === "ALL" ? "All games" : "Games starting with " + key) + ": none yet");
+      } else {
+        var n = key === "ALL" ? state.feats.length : counts[key];
+        button.setAttribute("aria-label", (key === "ALL" ? "All games" : "Games starting with " + key) + ": " + n);
+        button.addEventListener("click", function () {
+          state.filter = key;
+          renderFilters(bar);
+          renderGrid();
+          var again = bar.querySelector('[data-letter="' + key + '"]');
+          if (again) again.focus({ preventScroll: true });
+        });
+      }
+      bar.append(button);
     });
   }
 
-  var dialog;
-  var img;
-  var scrollBox;
-  var zoomButton;
-  var prevButton;
-  var nextButton;
-  var titleNode;
-  var subNode;
-  var captionNode;
-  var countNode;
+  function tile(feat) {
+    var button = el("button", "lib-tile");
+    button.type = "button";
+    button.id = "feat-" + feat.id;
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", feat.game + ". " + feat.feat + ". Verified. Open feat.");
+    var art = el("span", "lib-art");
+    art.append(coverNode(feat, "lib-cover"));
+    art.append(el("span", "lib-badge", "Verified"));
+    button.append(art);
+    var meta = el("span", "lib-meta");
+    meta.append(el("span", "lib-title", feat.game));
+    meta.append(el("span", "lib-feat", feat.feat));
+    art.append(el("span", "lib-sheen"));
+    button.append(meta);
+    button.addEventListener("click", function () { openFeat(feat, button); });
+    addTilt(button, art);
+    return button;
+  }
+
+  function ghost(i) {
+    var g = el("div", "lib-tile lib-ghost");
+    g.setAttribute("aria-hidden", "true");
+    var art = el("span", "lib-art");
+    art.append(el("span", "lib-ghost-mark", "\u300C\u3000\u300D"));
+    g.append(art);
+    g.style.setProperty("--i", String(i));
+    return g;
+  }
+
+  var grid;
+
+  function renderGrid() {
+    grid.replaceChildren();
+    if (!state.feats.length) {
+      var empty = el("div", "lib-empty");
+      var shelf = el("div", "lib-shelf lib-shelf-ghost");
+      for (var i = 0; i < 6; i += 1) shelf.append(ghost(i));
+      empty.append(shelf);
+      empty.append(el("p", "lib-empty-title", "The shelves are waiting."));
+      empty.append(el("p", "lib-empty-text", "First verified feats incoming. Proof is required before any title enters the Hall."));
+      grid.append(empty);
+      return;
+    }
+    var list = state.feats.filter(function (feat) {
+      return state.filter === "ALL" || letterOf(feat.game) === state.filter;
+    });
+    var shelf2 = el("div", "lib-shelf");
+    list.forEach(function (feat) { shelf2.append(tile(feat)); });
+    grid.append(shelf2);
+    var status = el("p", "vh");
+    status.setAttribute("aria-live", "polite");
+    status.textContent = list.length + (list.length === 1 ? " game" : " games") +
+      (state.filter === "ALL" ? "" : " under " + state.filter) + ", A to Z.";
+    grid.append(status);
+  }
+
+  /* ---------- Feat view ---------- */
+  var featDialog, featBody, featOpener;
+
+  function fact(list, label, value, dateAttr) {
+    var pair = el("div");
+    pair.append(el("dt", null, label));
+    var dd = el("dd");
+    if (dateAttr) {
+      var t = document.createElement("time");
+      t.dateTime = dateAttr;
+      t.textContent = value;
+      dd.append(t);
+    } else {
+      dd.textContent = value;
+    }
+    pair.append(dd);
+    list.append(pair);
+  }
+
+  function openFeat(feat, opener) {
+    featOpener = opener || null;
+    featBody.replaceChildren();
+
+    var layout = el("div", "fv-layout");
+    var side = el("div", "fv-side");
+    side.append(coverNode(feat, "fv-cover"));
+    layout.append(side);
+
+    var main = el("div", "fv-main");
+    var chips = el("div", "fv-chips");
+    chips.append(el("span", "fv-chip fv-chip-verified", "Verified"));
+    chips.append(el("span", "fv-chip", feat.platform));
+    if (Array.isArray(feat.tags)) {
+      feat.tags.forEach(function (tag) {
+        if (filled(tag)) chips.append(el("span", "fv-chip fv-chip-tag", tag.trim()));
+      });
+    }
+    main.append(chips);
+
+    var title = el("h3", "fv-title", feat.game);
+    title.id = "feat-view-title";
+    main.append(title);
+
+    main.append(el("p", "lbl", "Feat"));
+    main.append(el("p", "fv-feat", feat.feat));
+    if (filled(feat.details)) main.append(el("p", "fv-details", feat.details.trim()));
+
+    var facts = el("dl", "facts fv-facts");
+    fact(facts, "Date", formatWhen(feat.date, feat.time), feat.date);
+    fact(facts, "Platform", feat.platform);
+    fact(facts, "Stats", feat.stats);
+    if (filled(feat.verifiedOn) && /^\d{4}-\d{2}-\d{2}$/.test(feat.verifiedOn)) {
+      fact(facts, "Verified on", formatDate(feat.verifiedOn), feat.verifiedOn);
+    }
+    if (filled(feat.proofType)) fact(facts, "Proof type", feat.proofType.trim());
+    fact(facts, "Entry", "#" + feat.id);
+    main.append(facts);
+
+    var proofs = el("div", "fv-proofs");
+    proofs.append(el("p", "lbl", "Proof (" + feat.proofs.length + ")"));
+    var strip = el("div", "fv-proof-grid");
+    feat.proofs.forEach(function (proof, index) {
+      var b = el("button", "proof fv-proof");
+      b.type = "button";
+      b.setAttribute("aria-haspopup", "dialog");
+      var img = document.createElement("img");
+      img.src = proof.src;
+      img.alt = proof.alt.trim();
+      img.loading = "lazy";
+      img.decoding = "async";
+      if (typeof proof.width === "number") img.width = proof.width;
+      if (typeof proof.height === "number") img.height = proof.height;
+      b.append(img);
+      b.append(el("span", "proof-view", "View proof " + (index + 1) + " of " + feat.proofs.length));
+      b.addEventListener("click", function () { openLightbox(feat, index); });
+      strip.append(b);
+    });
+    proofs.append(strip);
+    main.append(proofs);
+
+    layout.append(main);
+    featBody.append(layout);
+
+    if (typeof featDialog.showModal === "function") featDialog.showModal();
+    else featDialog.setAttribute("open", "");
+    featDialog.scrollTop = 0;
+    if (history.replaceState) history.replaceState(null, "", "#feat-" + feat.id);
+  }
+
+  function closeFeat() {
+    if (typeof featDialog.close === "function") featDialog.close();
+    else featDialog.removeAttribute("open");
+  }
+
+  function setupFeatDialog() {
+    featDialog = document.getElementById("feat-view");
+    featBody = document.getElementById("feat-view-body");
+    document.getElementById("feat-view-close").addEventListener("click", closeFeat);
+    featDialog.addEventListener("click", function (event) {
+      if (event.target === featDialog) closeFeat();
+    });
+    featDialog.addEventListener("close", function () {
+      if (history.replaceState && /^#feat-/.test(location.hash)) {
+        history.replaceState(null, "", location.pathname + location.search + "#hall");
+      }
+      if (featOpener && document.contains(featOpener)) featOpener.focus({ preventScroll: true });
+    });
+  }
+
+  /* ---------- Proof lightbox (unchanged behavior) ---------- */
+  var dialog, img, scrollBox, zoomButton, prevButton, nextButton;
+  var titleNode, subNode, captionNode, countNode;
   var current = { proofs: [], index: 0, game: "", feat: "" };
   var fitted = true;
 
@@ -200,9 +399,7 @@
     prevButton.addEventListener("click", function () { step(-1); });
     nextButton.addEventListener("click", function () { step(1); });
     zoomButton.addEventListener("click", function () { setFitted(!fitted); });
-    document.getElementById("lightbox-close").addEventListener("click", function () {
-      dialog.close();
-    });
+    document.getElementById("lightbox-close").addEventListener("click", function () { dialog.close(); });
     img.addEventListener("click", function () { setFitted(!fitted); });
     img.addEventListener("load", function () {
       if (img.naturalWidth) img.style.setProperty("--actual", img.naturalWidth + "px");
@@ -211,47 +408,55 @@
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        step(1);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        step(-1);
-      }
+      if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
     });
   }
 
+  /* ---------- Init ---------- */
   function init() {
     var mount = document.getElementById("hall-list");
     var count = document.getElementById("feat-count");
+    var bar = document.getElementById("hall-letters");
     setupLightbox();
+    setupFeatDialog();
+    if (!mount || !bar) return;
+    grid = mount;
 
     var data = window.BLANK_HALL;
-    if (!mount) return;
     if (!data || !Array.isArray(data.feats)) {
       mount.replaceChildren(el("p", "empty", "The Hall of Feats could not be loaded."));
       return;
     }
 
     var seen = Object.create(null);
-    var complete = [];
     data.feats.forEach(function (feat) {
-      if (!isComplete(feat) || seen[feat.id]) {
+      if (!isVerified(feat) || seen[feat.id]) {
         if (window.console && console.warn) {
-          console.warn("Skipping incomplete Hall of Feats entry", feat && feat.id ? feat.id : "");
+          console.warn("Skipping unverified or incomplete Hall of Feats entry", feat && feat.id ? feat.id : "");
         }
         return;
       }
       seen[feat.id] = true;
-      complete.push(feat);
+      state.feats.push(feat);
     });
+    state.feats.sort(byTitle);
 
     if (count) {
-      count.textContent = complete.length === 1
-        ? "1 verified feat."
-        : complete.length + " verified feats.";
+      var games = state.feats.length;
+      count.textContent = games === 0
+        ? "0 verified feats."
+        : games + (games === 1 ? " verified game." : " verified games.");
     }
-    renderHall(mount, complete);
+
+    renderFilters(bar);
+    renderGrid();
+
+    var match = /^#feat-([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (match) {
+      var target = state.feats.filter(function (f) { return f.id === match[1]; })[0];
+      if (target) openFeat(target, document.getElementById("feat-" + target.id));
+    }
   }
 
   if (document.readyState === "loading") {

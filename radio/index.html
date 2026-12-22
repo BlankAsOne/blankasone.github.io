@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blank Radio | Live Game OST Radio</title>
+  <meta name="description" content="Blank Radio: a live Discman radio playing open-licensed video game soundtracks on three disc stations, with Saisei DJ drops.">
+  <meta name="author" content="Blank">
+  <meta name="theme-color" content="#EEF6F8">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://blankasone.github.io/radio/">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blank">
+  <meta property="og:title" content="Blank Radio | Live Game OST Radio">
+  <meta property="og:description" content="Three disc stations of open-licensed video game soundtracks, with Saisei DJ drops.">
+  <meta property="og:url" content="https://blankasone.github.io/radio/">
+  <meta property="og:image" content="https://blankasone.github.io/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@BlankAsOne">
+  <meta name="twitter:title" content="Blank Radio | Live Game OST Radio">
+  <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="../css/styles.css?v=20261222-7">
+  <link rel="stylesheet" href="css/radio.css?v=20261222-3">
+</head>
+<body class="radio-page">
+  <a class="skip" href="#radio">Skip to the radio</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap bar">
+      <a class="brand" href="../">
+        <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, Hall of Feats</span>
+      </a>
+      <nav class="site-nav" aria-label="Page">
+        <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
+        <a href="./" aria-current="page">Radio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="radio" class="radio-main">
+    <div class="wrap radio-wrap">
+      <div class="radio-intro">
+        <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no">再生</span> Saisei on the deck</p>
+        <h1 class="radio-title"><span class="chrome-text">BLANK RADIO</span></h1>
+        <p class="radio-lede">Three discs of open-licensed video game soundtracks, broadcast live in random order. Pick a disc, tune in, and let Saisei drop in.</p>
+      </div>
+
+      <div class="deck-stage">
+        <section class="deck" id="deck" aria-labelledby="deck-label" data-state="off">
+          <div class="deck-top">
+            <p class="deck-brand" id="deck-label" translate="no"><span class="mark" lang="ja">「　」</span> BLANK DISC <span class="deck-model">RADIO</span></p>
+            <p class="deck-status" id="status-pill"><span class="status-dot" aria-hidden="true"></span><span id="status-text">OFF AIR</span></p>
+          </div>
+
+          <div class="disc-bay" aria-hidden="true">
+            <div class="disc" id="disc">
+              <div class="disc-shine"></div>
+              <div class="disc-label">
+                <span class="disc-no" id="disc-no">DISC 01</span>
+                <span class="disc-name" id="disc-name">FEATS FM</span>
+              </div>
+              <div class="disc-hub"></div>
+            </div>
+            <div class="laser" id="laser"></div>
+          </div>
+
+          <div class="lcd" id="lcd" role="status" aria-live="polite">
+            <div class="lcd-row lcd-row-top">
+              <span id="lcd-station">DISC 01 · FEATS FM</span>
+              <span id="lcd-mode">STANDBY</span>
+            </div>
+            <div class="lcd-game" id="lcd-game">BLANK RADIO</div>
+            <div class="lcd-track" id="lcd-track">Press TUNE IN</div>
+            <div class="lcd-row lcd-row-bottom">
+              <span class="lcd-license" id="lcd-license">OPEN-LICENSED GAME OST</span>
+              <span class="lcd-time" id="lcd-time">00:00 / 00:00</span>
+            </div>
+            <div class="lcd-progress" aria-hidden="true"><span id="lcd-progress-bar"></span></div>
+          </div>
+
+          <div class="eq" id="eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="transport">
+            <button type="button" class="key key-main" id="btn-tune" aria-pressed="false"><span class="tri" aria-hidden="true"></span><span id="btn-tune-label">TUNE IN</span></button>
+            <button type="button" class="key key-skip" id="btn-skip" disabled><span aria-hidden="true">▶▶</span> SKIP</button>
+          </div>
+
+          <div class="volume">
+            <label class="volume-label" for="volume">VOL</label>
+            <input type="range" id="volume" min="0" max="100" step="1" value="80" aria-label="Volume">
+            <span class="volume-value" id="volume-value">80</span>
+          </div>
+        </section>
+
+        <aside class="stations" aria-labelledby="stations-title">
+          <p class="stations-title" id="stations-title">Select disc</p>
+          <div class="station-list" role="radiogroup" aria-labelledby="stations-title" id="station-list"></div>
+          <figure class="radio-sai">
+            <img src="../assets/sai-lowpoly.webp" width="502" height="900" alt="Saisei, low-poly PS1 style, standing beside the radio." loading="lazy" decoding="async">
+            <figcaption><span lang="ja" translate="no">再生</span> DJ SAISEI · P2</figcaption>
+          </figure>
+        </aside>
+      </div>
+
+      <section class="credits" aria-labelledby="credits-title">
+        <h2 id="credits-title" class="credits-title">Music credits</h2>
+        <p class="credits-note">Every track is a real soundtrack from an open-source game, used under its open license. Tracks are trimmed radio edits with fade-outs.</p>
+        <ul class="credits-list" id="credits-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
+      <p class="footer-duo">Never one without the other.</p>
+    </div>
+  </footer>
+
+  <audio id="radio-audio" preload="none" playsinline></audio>
+
+  <script src="data/stations.js?v=20261222-1"></script>
+  <script src="js/radio.js?v=20261222-1"></script>
+</body>
+</html>

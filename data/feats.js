@@ -17,6 +17,12 @@
              details (one or two sentences shown in the feat view).
    Image src values must start with assets/ and must not contain "..".
 
+   IN PROGRESS (not a feat yet): an entry with "status": "in-progress" shows as a greyed-out
+   disc with a water-rising hover fill. It needs id, status, game, feat, date, platform, stats,
+   progress (0-100) and cover; it needs no proofs and is never counted as a verified feat.
+   Optional: time, progressLabel (e.g. "10 / 15 trophies"), tags[], details.
+   In-progress entries never get gold.
+
    cover.disc (optional): a square picture of the cover already fitted for the round disc,
    used on the disc everywhere (library, hover, press, case opening, feat view, phones).
    Use it when the plain circle crop of the cover would cut off the title or other key art.
@@ -76,6 +82,26 @@ window.BLANK_HALL = {
           "height": 1265
         }
       ]
+    },
+    {
+      "id": "002",
+      "status": "in-progress",
+      "progress": 67,
+      "progressLabel": "10 / 15 trophies",
+      "game": "BLOODSTAINED: CURSE OF THE MOON",
+      "feat": "All 15 trophies",
+      "date": "2026-12-22",
+      "platform": "PS Vita",
+      "stats": "10 of 15 trophies unlocked (67%), Run 3 in progress",
+      "tags": ["Trophy hunt"],
+      "details": "Blank is working toward every trophy on PS Vita. 10 of 15 trophies are unlocked so far, and Run 3 is underway.",
+      "cover": {
+        "src": "assets/covers/002-bloodstained-curse-of-the-moon-disc.png",
+        "alt": "BLOODSTAINED: CURSE OF THE MOON disc label: a full moon over a gothic castle with a sword.",
+        "width": 690,
+        "height": 690,
+        "disc": "assets/covers/002-bloodstained-curse-of-the-moon-disc.png"
+      }
     }
   ]
 };

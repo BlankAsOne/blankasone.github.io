@@ -1867,3 +1867,172 @@ html:has(#feat-view[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .hero-line dd {
   text-wrap: balance;
 }
+
+/* ---------- In-progress discs: greyed-out art + water rising on hover ---------- */
+.disc.is-in-progress .disc-art img {
+  filter: grayscale(1) contrast(0.92) brightness(0.88);
+}
+
+.disc--progress .disc-ring {
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--silver);
+}
+
+/* Clipped by .disc-art (circle, overflow hidden). The hub sits above it, so the
+   centre spindle hole always stays clear. */
+.disc-water {
+  --fill: 0%;
+  --wave-h: 7%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--fill) + var(--wave-h));
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.25, 1);
+  z-index: 1;
+}
+
+.disc-water-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--wave-h);
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(86, 214, 214, 0.5) 0%, rgba(31, 163, 163, 0.6) 45%, rgba(15, 111, 114, 0.72) 100%);
+  box-shadow: inset 0 10px 18px -12px rgba(238, 250, 250, 0.8);
+}
+
+.disc-wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: var(--wave-h);
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+}
+
+.disc-wave--front {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 25 0 75 20 100 10 C 125 0 175 20 200 10 L200 20 L0 20 Z' fill='rgba(86,214,214,0.55)'/%3E%3Cpath d='M0 10 C 25 0 75 20 100 10 C 125 0 175 20 200 10' fill='none' stroke='rgba(236,252,252,0.9)' stroke-width='1.4'/%3E%3C/svg%3E");
+  animation: disc-wave-slide 3.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.disc-wave--back {
+  top: -2%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 25 20 75 0 100 10 C 125 20 175 0 200 10 L200 20 L0 20 Z' fill='rgba(191,221,227,0.5)'/%3E%3C/svg%3E");
+  animation: disc-wave-slide-back 4.6s linear infinite;
+  animation-play-state: paused;
+}
+
+@keyframes disc-wave-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes disc-wave-slide-back {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.disc-water-pct {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  padding: 0.12em 0.5em 0.16em;
+  border-radius: 999px;
+  background: rgba(10, 20, 24, 0.62);
+  border: 1px solid rgba(191, 221, 227, 0.55);
+  color: #eafbfb;
+  font-family: var(--display);
+  font-size: clamp(0.5rem, 1.1vw, 0.72rem);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s ease 0.45s;
+}
+
+.slot:hover .disc.is-in-progress .disc-water,
+.slot:focus-visible .disc.is-in-progress .disc-water {
+  transform: translateY(0);
+}
+
+.slot:hover .disc.is-in-progress .disc-wave,
+.slot:focus-visible .disc.is-in-progress .disc-wave {
+  animation-play-state: running;
+}
+
+.slot:hover .disc.is-in-progress .disc-water-pct,
+.slot:focus-visible .disc.is-in-progress .disc-water-pct {
+  opacity: 1;
+}
+
+/* Detail bars: in-progress result is icy teal, never gold */
+.detail-result.is-progress,
+.detail-mini .mini-result.is-progress {
+  color: var(--ice);
+}
+
+/* Feat view: in-progress disc stays still and greyed-out */
+.fv-disc.is-in-progress .disc-art,
+.fv-disc.is-in-progress .disc-hub,
+.fv-disc.is-in-progress .disc {
+  animation: none !important;
+}
+
+.fv-disc.is-in-progress .disc-water {
+  display: none;
+}
+
+.fv-chip-progress {
+  border-color: var(--teal);
+  background: rgba(31, 163, 163, 0.1);
+  color: var(--teal-ink);
+}
+
+.fv-feat-progress {
+  color: var(--ice);
+}
+
+.fv-meter {
+  position: relative;
+  height: 8px;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  background: rgba(238, 246, 248, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(191, 221, 227, 0.28);
+  overflow: hidden;
+}
+
+.fv-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal-ink), var(--teal) 55%, #7fe3e0);
+  box-shadow: 0 0 10px rgba(86, 214, 214, 0.45);
+}
+
+.fv-goal {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--silver);
+}
+
+.fv-goal::before {
+  content: "Goal: ";
+  font-family: var(--display);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-wave--front,
+  .disc-wave--back {
+    animation: none !important;
+  }
+}

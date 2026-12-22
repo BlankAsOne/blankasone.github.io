@@ -24,8 +24,8 @@
   <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/styles.css?v=20261222-7">
-  <link rel="stylesheet" href="css/radio.css?v=20261222-3">
+  <link rel="stylesheet" href="../css/styles.css?v=20261222-8">
+  <link rel="stylesheet" href="css/radio.css?v=20261222-6">
 </head>
 <body class="radio-page">
   <a class="skip" href="#radio">Skip to the radio</a>
@@ -58,13 +58,13 @@
           </div>
 
           <div class="disc-bay" aria-hidden="true">
-            <div class="disc" id="disc">
+            <div class="disc radio-disc" id="disc">
               <div class="disc-shine"></div>
               <div class="disc-label">
                 <span class="disc-no" id="disc-no">DISC 01</span>
                 <span class="disc-name" id="disc-name">FEATS FM</span>
               </div>
-              <div class="disc-hub"></div>
+              <div class="radio-spindle"></div>
             </div>
             <div class="laser" id="laser"></div>
           </div>
@@ -74,8 +74,9 @@
               <span id="lcd-station">DISC 01 · FEATS FM</span>
               <span id="lcd-mode">STANDBY</span>
             </div>
-            <div class="lcd-game" id="lcd-game">BLANK RADIO</div>
             <div class="lcd-track" id="lcd-track">Press TUNE IN</div>
+            <div class="lcd-game" id="lcd-game"><span class="lcd-k">GAME</span> <span id="lcd-game-name">BLANK RADIO</span></div>
+            <div class="lcd-album" id="lcd-album"><span class="lcd-k">ALBUM</span> <span id="lcd-album-name">OPEN-LICENSED GAME OST</span></div>
             <div class="lcd-row lcd-row-bottom">
               <span class="lcd-license" id="lcd-license">OPEN-LICENSED GAME OST</span>
               <span class="lcd-time" id="lcd-time">00:00 / 00:00</span>
@@ -109,11 +110,6 @@
         </aside>
       </div>
 
-      <section class="credits" aria-labelledby="credits-title">
-        <h2 id="credits-title" class="credits-title">Music credits</h2>
-        <p class="credits-note">Every track is a real soundtrack from an open-source game, used under its open license. Tracks are trimmed radio edits with fade-outs.</p>
-        <ul class="credits-list" id="credits-list"></ul>
-      </section>
     </div>
   </main>
 
@@ -121,12 +117,13 @@
     <div class="wrap footer-in">
       <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
       <p class="footer-duo">Never one without the other.</p>
+      <a class="footer-credits" href="./credits.html">Credits &amp; Licenses</a>
     </div>
   </footer>
 
   <audio id="radio-audio" preload="none" playsinline></audio>
 
-  <script src="data/stations.js?v=20261222-1"></script>
-  <script src="js/radio.js?v=20261222-1"></script>
+  <script src="data/stations.js?v=20261222-2"></script>
+  <script src="js/radio.js?v=20261222-3"></script>
 </body>
 </html>

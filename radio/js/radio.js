@@ -18,7 +18,8 @@
   var lcd = {
     station: document.getElementById("lcd-station"),
     mode: document.getElementById("lcd-mode"),
-    game: document.getElementById("lcd-game"),
+    game: document.getElementById("lcd-game-name"),
+    album: document.getElementById("lcd-album-name"),
     track: document.getElementById("lcd-track"),
     license: document.getElementById("lcd-license"),
     time: document.getElementById("lcd-time"),
@@ -97,25 +98,6 @@
     });
   }
 
-  function renderCredits() {
-    var ul = document.getElementById("credits-list");
-    if (!ul) return;
-    stations.forEach(function (s) {
-      tracksFor(s.id).forEach(function (t) {
-        var li = document.createElement("li");
-        var st = document.createElement("span");
-        st.className = "credits-st";
-        st.textContent = s.name;
-        var b = document.createElement("b");
-        b.textContent = t.game + " · " + t.title;
-        li.appendChild(st);
-        li.appendChild(b);
-        li.appendChild(document.createTextNode(" by " + t.artist + " · " + t.license));
-        ul.appendChild(li);
-      });
-    });
-  }
-
   function updateStationUI() {
     var s = stationById(state.station);
     Array.prototype.forEach.call(stationList.children, function (b) {
@@ -137,8 +119,9 @@
   function showStandby() {
     deck.dataset.kind = "idle";
     lcd.mode.textContent = "STANDBY";
-    lcd.game.textContent = "BLANK RADIO";
     lcd.track.textContent = "Press TUNE IN";
+    lcd.game.textContent = "BLANK RADIO";
+    lcd.album.textContent = "OPEN-LICENSED GAME OST";
     lcd.license.textContent = "OPEN-LICENSED GAME OST";
     lcd.time.textContent = "00:00 / 00:00";
     lcd.bar.style.width = "0%";
@@ -147,17 +130,21 @@
   function showTag(tag) {
     deck.dataset.kind = "tag";
     lcd.mode.textContent = "DJ DROP";
-    lcd.game.textContent = "DJ SAISEI · STATION ID";
     lcd.track.textContent = "Saisei: " + tag.name;
+    lcd.game.textContent = "DJ SAISEI";
+    lcd.album.textContent = "BLANK RADIO STATION ID";
     lcd.license.textContent = "BLANK RADIO";
+    setMediaMetadata({ title: "Saisei: " + tag.name, artist: "DJ Saisei", album: "Blank Radio", artwork: ARTWORK });
   }
 
   function showTrack(track) {
     deck.dataset.kind = "track";
     lcd.mode.textContent = "ON AIR";
-    lcd.game.textContent = track.game;
     lcd.track.textContent = track.title;
+    lcd.game.textContent = track.game;
+    lcd.album.textContent = track.album || (track.game + " Official Soundtrack");
     lcd.license.textContent = track.license;
+    setMediaMetadata({ title: track.title, artist: track.game, album: track.album || (track.game + " Official Soundtrack"), artwork: ARTWORK });
   }
 
   function updateTime() {
@@ -166,6 +153,33 @@
     var cur = audio.currentTime || 0;
     lcd.time.textContent = fmt(cur) + " / " + (isFinite(d) && d > 0 ? fmt(d) : "--:--");
     lcd.bar.style.width = isFinite(d) && d > 0 ? Math.min(100, (cur / d) * 100) + "%" : "0%";
+  }
+
+
+  // ---------- Lock screen / system media controls ----------
+  var ARTWORK = [
+    { src: "../assets/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "../assets/icon-512.png", sizes: "512x512", type: "image/png" }
+  ];
+  function setMediaMetadata(meta) {
+    if (!("mediaSession" in navigator) || typeof window.MediaMetadata !== "function") return;
+    try { navigator.mediaSession.metadata = meta ? new MediaMetadata(meta) : null; } catch (e) {}
+  }
+  function setPlaybackState(s) {
+    if (!("mediaSession" in navigator)) return;
+    try { navigator.mediaSession.playbackState = s; } catch (e) {}
+  }
+  function setupMediaSessionHandlers() {
+    if (!("mediaSession" in navigator) || !navigator.mediaSession.setActionHandler) return;
+    var handlers = {
+      play: function () { if (!state.on) { setupAnalyser(); tuneIn(); if (!eqRaf) drawEq(); } },
+      pause: function () { if (state.on) tuneOff(); },
+      stop: function () { if (state.on) tuneOff(); },
+      nexttrack: function () { skip(); }
+    };
+    Object.keys(handlers).forEach(function (k) {
+      try { navigator.mediaSession.setActionHandler(k, handlers[k]); } catch (e) {}
+    });
   }
 
   // ---------- Playback ----------
@@ -231,6 +245,8 @@
     updateTransportUI();
     showStandby();
     resetEq();
+    setMediaMetadata(null);
+    setPlaybackState("none");
   }
 
   function skip() {
@@ -352,7 +368,8 @@
   audio.addEventListener("error", onError);
   audio.addEventListener("timeupdate", updateTime);
   audio.addEventListener("loadedmetadata", updateTime);
-  audio.addEventListener("play", function () { if (state.on && !eqRaf) drawEq(); });
+  audio.addEventListener("play", function () { if (state.on && !eqRaf) drawEq(); if (state.on) setPlaybackState("playing"); });
+  setupMediaSessionHandlers();
 
   document.addEventListener("keydown", function (e) {
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
@@ -360,7 +377,6 @@
   });
 
   renderStations();
-  renderCredits();
   updateStationUI();
   updateTransportUI();
   showStandby();

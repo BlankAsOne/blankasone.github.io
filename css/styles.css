@@ -2060,3 +2060,21 @@ html:has(#feat-view[open]) { overflow: hidden; scrollbar-gutter: stable; }
     animation: none !important;
   }
 }
+
+/* Header nav on phones: keep the short labels (HALL / FIND / RADIO) up to 559px so the
+   RADIO link is never pushed past the right edge on 421-559px screens (e.g. 430px iPhones). */
+@media (max-width: 559px) {
+  .nav-rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* Very small phones (<= 340px): tighter nav so every link fits with room to spare. */
+@media (max-width: 340px) {
+  .site-nav { gap: 0; }
+  .site-nav a { padding: 0 0.4rem; font-size: 0.62rem; letter-spacing: 0.06em; }
+}

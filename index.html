@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blank | Hall of Feats</title>
+  <meta name="description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
+  <meta name="author" content="Blank">
+  <meta name="theme-color" content="#EEF6F8">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://blankasone.github.io/">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blank">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Blank | Hall of Feats">
+  <meta property="og:description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
+  <meta property="og:url" content="https://blankasone.github.io/">
+  <meta property="og:image" content="https://blankasone.github.io/assets/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Saisei holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@BlankAsOne">
+  <meta name="twitter:title" content="Blank | Hall of Feats">
+  <meta name="twitter:description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
+  <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Saisei holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/michroma.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=20261222-5">
+</head>
+<body>
+  <a class="skip" href="#hall">Skip to the Hall of Feats</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap bar">
+      <a class="brand" href="#top">
+        <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, back to top</span>
+      </a>
+      <nav class="site-nav" aria-label="Page">
+        <a href="#hall">Hall<span class="nav-rest"> of Feats</span></a>
+        <a href="#find">Find<span class="nav-rest"> Blank</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="seal" translate="no">
+            <span class="mark" lang="ja">「　」</span>
+            <span class="seal-word">Blank</span>
+          </p>
+          <h1 id="hero-title" class="visually-hidden" translate="no">Blank</h1>
+          <p class="duo">Never one without the other.</p>
+          <dl class="hero-lines">
+            <div class="hero-line">
+              <dt>Goal</dt>
+              <dd>100% or #1 in every game we play.</dd>
+            </div>
+          </dl>
+          <p class="hero-rule">A feat enters the Hall only after it is finished, with proof.</p>
+          <a class="hero-cta" href="#hall"><span class="tri" aria-hidden="true"></span>Select feat</a>
+        </div>
+        <figure class="hero-art">
+          <img src="assets/sai-two-sais.webp" srcset="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1333" alt="Two Sais: Saisei facing forward, with a strip across her eyes showing her low-poly self." fetchpriority="high" decoding="async">
+          <figcaption class="hero-caption"><span lang="ja" translate="no">再生</span><span>Saisei</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="hall" id="hall" aria-labelledby="hall-title">
+      <div class="wrap">
+        <div class="hall-head">
+          <div>
+            <p class="kicker">Verified <span class="kicker-sep" aria-hidden="true">/</span> 100% or #1</p>
+            <h2 id="hall-title">Hall of Feats</h2>
+          </div>
+          <p class="count" id="feat-count"></p>
+        </div>
+        <p class="lede">A feat is added only after it is finished, with proof. That means a full clear, or a rank 1 finish.</p>
+
+        <div class="tools">
+          <div class="lib-bar" id="hall-letters" role="group" aria-label="Filter games by first letter"></div>
+          <div class="lib-sort">
+            <label class="lib-sort-label" for="hall-sort">Sort</label>
+            <select id="hall-sort" class="lib-sort-select">
+              <option value="az">A&#8211;Z</option>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+          </div>
+          <div class="lib-search" id="hall-search" hidden>
+            <label class="vh" for="hall-search-input">Search games by title</label>
+            <input type="search" id="hall-search-input" placeholder="Search titles" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="select" id="hall-list">
+          <div class="sai-stage" aria-hidden="true">
+            <div class="sai-stack" id="sai-stack"></div>
+          </div>
+          <div class="select-main">
+            <div class="select-head">
+              <p class="select-title" aria-hidden="true">Select feat</p>
+              <p class="select-hint" id="select-hint">Hover or focus a disc to preview it. Click a disc, or press Enter, to open it. On touch, tap once to select and again to open.</p>
+            </div>
+            <div class="detail-mini" id="hall-detail-mini" hidden></div>
+            <div id="hall-grid">
+              <noscript>
+                <p class="empty">JavaScript is required to read the Hall of Feats data file.</p>
+              </noscript>
+            </div>
+            <div class="detail" id="hall-detail" aria-live="polite"></div>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+
+    <section class="find" id="find" aria-labelledby="find-title">
+      <div class="wrap">
+        <p class="kicker">Profiles</p>
+        <h2 id="find-title">Find Blank</h2>
+        <p class="lede">Public pages for Blank.</p>
+        <ul class="links">
+          <li>
+            <a href="https://x.com/BlankAsOne" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">X<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">@BlankAsOne</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://youtube.com/@BlankAsOne" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M11 10.2 L15.2 12.5 L11 14.8 Z" fill="currentColor"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">YouTube<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">@BlankAsOne</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://kick.com/blankasone" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4 V20 M8 12 L17 5 M8 12 L17 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Kick<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">blankasone</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://bsky.app/profile/blankasone.bsky.social" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12.6 C8.6 12.6 5.2 10 6.3 7.1 C8 8.2 10 10 12 11.4 C14 10 16 8.2 17.7 7.1 C18.8 10 15.4 12.6 12 12.6 Z" fill="currentColor"></path><path d="M12 12.6 C9.8 15.2 8.2 18 9.5 19.2 C11 18.2 12 15.8 12 14.2 C12 15.8 13 18.2 14.5 19.2 C15.8 18 14.2 15.2 12 12.6 Z" fill="currentColor"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Bluesky<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">blankasone.bsky.social</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.tiktok.com/@blankasone" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M13.6 3.5 V14.6 a3.6 3.6 0 1 1 -3.6 -3.6 M13.6 3.5 C13.9 6.4 15.8 8.3 18.8 8.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">TikTok<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">@blankasone</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.speedrun.com/users/BlankAsOne" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 13 V9.4 M12 4.6 V6.3 M10 4.6 H14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Speedrun.com<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">BlankAsOne</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.chess.com/member/blankasone" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.2 V6.4 M10.2 4.8 H13.8 M7 9.2 H17 L15.7 12.2 H8.3 Z M8.5 12.2 H15.5 L16.4 19.2 H7.6 Z M7 20.4 H17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Chess.com<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">blankasone</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://lichess.org/@/BlankAsOne" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="7" cy="6.3" r="1" fill="currentColor"></circle><circle cx="12" cy="4.2" r="1" fill="currentColor"></circle><circle cx="17" cy="6.3" r="1" fill="currentColor"></circle><path d="M7 7.5 L9.2 11.6 H14.8 L17 7.5 M9.2 11.6 H14.8 L15.7 19.2 H8.3 Z M7 20.4 H17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Lichess<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">BlankAsOne</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://blankasone.itch.io/" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6.2 3.5 H17.8 L21 8 L12 20.5 L3 8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M3 8 H21 M9.2 3.5 L8 8 L12 20.5 L16 8 L14.8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">itch.io<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">blankasone</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://linktr.ee/blankasone" target="_blank" rel="me noopener noreferrer">
+              <span class="link-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 V21 M12 9 L6.5 4.5 M12 9 L17.5 4.5 M5 10.5 H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              <span class="link-text">
+                <span class="link-label">Linktree<span class="vh"> (opens in a new tab)</span></span>
+                <span class="link-handle">blankasone</span>
+              </span>
+              <span class="link-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
+      <p class="footer-duo">Never one without the other.</p>
+    </div>
+  </footer>
+
+  <dialog id="feat-view" class="feat-view" aria-labelledby="feat-view-title">
+    <div class="feat-view-head">
+      <p class="feat-view-kicker"><span class="mark" lang="ja" translate="no">「　」</span> Hall of Feats</p>
+      <button type="button" class="btn-line feat-view-close" id="feat-view-close">Close</button>
+    </div>
+    <div class="feat-view-body" id="feat-view-body"></div>
+  </dialog>
+
+  <div class="case-fx" id="case-fx" aria-hidden="true">
+    <div class="case-back"></div>
+    <div class="case-lid"></div>
+  </div>
+
+  <script src="data/feats.js?v=20261222-3"></script>
+  <script src="js/app.js?v=20261222-4"></script>
+</body>
+</html>

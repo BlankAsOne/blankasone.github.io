@@ -1956,17 +1956,20 @@ html:has(#feat-view[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .slot:hover .disc.is-in-progress .disc-water,
-.slot:focus-visible .disc.is-in-progress .disc-water {
+.slot:focus-visible .disc.is-in-progress .disc-water,
+.slot.is-in-progress.is-selected .disc-water {
   transform: translateY(0);
 }
 
 .slot:hover .disc.is-in-progress .disc-wave,
-.slot:focus-visible .disc.is-in-progress .disc-wave {
+.slot:focus-visible .disc.is-in-progress .disc-wave,
+.slot.is-in-progress.is-selected .disc-wave {
   animation-play-state: running;
 }
 
 .slot:hover .disc.is-in-progress .disc-water-pct,
-.slot:focus-visible .disc.is-in-progress .disc-water-pct {
+.slot:focus-visible .disc.is-in-progress .disc-water-pct,
+.slot.is-in-progress.is-selected .disc-water-pct {
   opacity: 1;
 }
 
@@ -1983,8 +1986,29 @@ html:has(#feat-view[open]) { overflow: hidden; scrollbar-gutter: stable; }
   animation: none !important;
 }
 
+/* Feat view: the still, greyed-out in-progress disc shows its water level.
+   The water starts empty and rises to --fill just after the modal opens. */
 .fv-disc.is-in-progress .disc-water {
-  display: none;
+  display: block;
+  transition-delay: 0.15s;
+}
+
+.fv-disc.is-in-progress.is-filled .disc-water {
+  transform: translateY(0);
+}
+
+.fv-disc.is-in-progress .disc-wave {
+  animation-play-state: running;
+}
+
+.fv-disc.is-in-progress.is-filled .disc-water-pct {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-disc.is-in-progress .disc-water {
+    transition: none !important;
+  }
 }
 
 .fv-chip-progress {

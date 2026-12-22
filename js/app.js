@@ -1103,7 +1103,15 @@
     var side = el("div", "fv-side");
     var holder = el("div", "fv-disc");
     holder.append(discNode(feat, true));
-    if (isInProgress(feat)) holder.classList.add("is-in-progress");
+    if (isInProgress(feat)) {
+      holder.classList.add("is-in-progress");
+      /* rise the water to its level right after the modal is on screen */
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          window.setTimeout(function () { holder.classList.add("is-filled"); }, 60);
+        });
+      });
+    }
     side.append(holder);
     side.append(el("p", "fv-case-label", "Entry #" + feat.id));
     layout.append(side);

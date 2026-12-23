@@ -1390,33 +1390,56 @@
       }
     });
 
-    var resizeTimer = 0;
-    var lastCols = 0;
-    window.addEventListener("resize", function () {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(function () {
-        var c = columns();
-        if (c !== lastCols) {
-          lastCols = c;
-          var sel = state.selected;
-          renderGrid();
-          if (sel) state.selected = sel;
-        }
-      }, 120);
-    });
+    if (!window.__blankHallWindowListeners) {
+      window.__blankHallWindowListeners = true;
+      var resizeTimer = 0;
+      var lastCols = 0;
+      window.addEventListener("resize", function () {
+        if (!document.getElementById("hall-grid")) return;
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
+          var c = columns();
+          if (c !== lastCols) {
+            lastCols = c;
+            var sel = state.selected;
+            renderGrid();
+            if (sel) state.selected = sel;
+          }
+        }, 120);
+      });
 
-    window.addEventListener("hashchange", function () {
-      var m = /^#feat-([A-Za-z0-9_-]+)$/.exec(location.hash);
-      if (!m || featDialog.open) return;
-      var t = state.feats.filter(function (f) { return f.id === m[1]; })[0];
-      if (t) openFeat(t, document.getElementById("feat-" + t.id), true);
-    });
+      window.addEventListener("hashchange", function () {
+        if (!document.getElementById("hall-grid") || !featDialog) return;
+        var m = /^#feat-([A-Za-z0-9_-]+)$/.exec(location.hash);
+        if (!m || featDialog.open) return;
+        var t = state.feats.filter(function (f) { return f.id === m[1]; })[0];
+        if (t) openFeat(t, document.getElementById("feat-" + t.id), true);
+      });
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
+  function mountHall() {
+    if (!document.getElementById("hall-grid")) return;
+    stopIdle();
+    state.feats = [];
+    state.selected = null;
+    state.query = "";
+    state.letter = "ALL";
+    poses.current = -1;
+    poses.layers = [];
     init();
+  }
+
+  function unmountHall() {
+    stopIdle();
+  }
+
+  window.BLANK_HALL_APP = { mount: mountHall, unmount: unmountHall };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountHall);
+  } else if (!window.BLANK_RADIO_CORE) {
+    mountHall();
   }
   /* Theme switch: reload the current pose and its idle loop in the matching look. */
   (function () {
@@ -1425,7 +1448,7 @@
       var now = nightSai();
       if (now === last) return;
       last = now;
-      if (!poseStack || poses.current < 0) return;
+      if (!document.getElementById("hall-grid") || !poseStack || poses.current < 0) return;
       var cur = poses.current;
       var on = poses.layers.filter(function (l) { return l.classList.contains("is-on"); })[0];
       var url = themedSai(poses.list[cur]);

@@ -2,49 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
+  <!-- Theme: Night by default (Sei 生); Frost only if the visitor chose it (Sai 再). -->
   <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="light")document.addEventListener("DOMContentLoaded",function(){var p=document.querySelector("[data-sai-picture]");if(!p)return;var a=p.querySelector("source"),m=p.querySelector("img");if(a)a.srcset=a.getAttribute("data-light");if(m)m.src=m.getAttribute("data-light");});})();</script>
   <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blank Radio | Live Game OST Radio</title>
-  <meta name="description" content="Blank Radio: a live Discman radio playing open-licensed video game soundtracks on three disc stations, with Saisei DJ drops.">
+  <meta name="description" content="Blank Radio: one unified live Discman stream of full-length open-licensed video game soundtracks, with Saisei DJ drops.">
   <meta name="author" content="Blank">
   <meta name="theme-color" content="#070D11">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://blankasone.github.io/radio/">
-  <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="../assets/favicon-32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Blank">
   <meta property="og:title" content="Blank Radio | Live Game OST Radio">
-  <meta property="og:description" content="Three disc stations of open-licensed video game soundtracks, with Saisei DJ drops.">
+  <meta property="og:description" content="One unified live stream of full-length open-licensed video game soundtracks, with Saisei DJ drops.">
   <meta property="og:url" content="https://blankasone.github.io/radio/">
   <meta property="og:image" content="https://blankasone.github.io/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@BlankAsOne">
   <meta name="twitter:title" content="Blank Radio | Live Game OST Radio">
   <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
-  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/styles.css?v=20261222-9">
-  <link rel="stylesheet" href="css/radio.css?v=20261222-6">
-  <link rel="stylesheet" href="../css/theme.css?v=20261222-2">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/michroma.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=20261222-10">
+  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
+  <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
+  <link rel="stylesheet" href="/css/theme.css?v=20261222-3">
 </head>
-<body class="radio-page">
+<body class="radio-page radio-full-view">
+  <div id="pjax-root">
   <a class="skip" href="#radio">Skip to the radio</a>
 
   <header class="site-header" id="top">
     <div class="wrap bar">
-      <a class="brand" href="../">
+      <a class="brand" href="/">
         <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, Hall of Feats</span>
       </a>
       <div class="bar-end">
         <nav class="site-nav" aria-label="Page">
-          <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
-          <a href="./" aria-current="page">Radio</a>
+          <a href="/#hall"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
+          <a href="/radio/" aria-current="page">Radio</a>
         </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Sai (Frost light mode)" title="Switch to Sai (Frost light mode)">
           <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
         </button>
       </div>
@@ -54,24 +56,24 @@
   <main id="radio" class="radio-main">
     <div class="wrap radio-wrap">
       <div class="radio-intro">
-        <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no">再生</span> Saisei on the deck</p>
+        <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-name>Sei</span> on the deck</p>
         <h1 class="radio-title"><span class="chrome-text">BLANK RADIO</span></h1>
-        <p class="radio-lede">Three discs of open-licensed video game soundtracks, broadcast live in random order. Pick a disc, tune in, and let Saisei drop in.</p>
+        <p class="radio-lede">One unified live stream of full-length video game soundtracks in true no-repeat random order. Keep the music rolling as you browse the Hall of Feats.</p>
       </div>
 
-      <div class="deck-stage">
+      <div class="deck-stage-unified">
         <section class="deck" id="deck" aria-labelledby="deck-label" data-state="off">
           <div class="deck-top">
             <p class="deck-brand" id="deck-label" translate="no"><span class="mark" lang="ja">「　」</span> BLANK DISC <span class="deck-model">RADIO</span></p>
-            <p class="deck-status" id="status-pill"><span class="status-dot" aria-hidden="true"></span><span id="status-text">OFF AIR</span></p>
+            <p class="deck-status" id="status-pill"><span class="status-dot" aria-hidden="true"></span><span id="status-text">ON AIR</span></p>
           </div>
 
           <div class="disc-bay" aria-hidden="true">
             <div class="disc radio-disc" id="disc">
               <div class="disc-shine"></div>
               <div class="disc-label">
-                <span class="disc-no" id="disc-no">DISC 01</span>
-                <span class="disc-name" id="disc-name">FEATS FM</span>
+                <span class="disc-no" id="disc-no">BLANK</span>
+                <span class="disc-name" id="disc-name">GAME OST</span>
               </div>
               <div class="radio-spindle"></div>
             </div>
@@ -80,10 +82,10 @@
 
           <div class="lcd" id="lcd" role="status" aria-live="polite">
             <div class="lcd-row lcd-row-top">
-              <span id="lcd-station">DISC 01 · FEATS FM</span>
-              <span id="lcd-mode">STANDBY</span>
+              <span id="lcd-station">BLANK RADIO · UNIFIED STREAM</span>
+              <span id="lcd-mode">READY · 20%</span>
             </div>
-            <div class="lcd-track" id="lcd-track">Press TUNE IN</div>
+            <div class="lcd-track" id="lcd-track">Loading track…</div>
             <div class="lcd-game" id="lcd-game"><span class="lcd-k">GAME</span> <span id="lcd-game-name">BLANK RADIO</span></div>
             <div class="lcd-album" id="lcd-album"><span class="lcd-k">ALBUM</span> <span id="lcd-album-name">OPEN-LICENSED GAME OST</span></div>
             <div class="lcd-row lcd-row-bottom">
@@ -99,23 +101,32 @@
 
           <div class="transport">
             <button type="button" class="key key-main" id="btn-tune" aria-pressed="false"><span class="tri" aria-hidden="true"></span><span id="btn-tune-label">TUNE IN</span></button>
-            <button type="button" class="key key-skip" id="btn-skip" disabled><span aria-hidden="true">▶▶</span> SKIP</button>
+            <button type="button" class="key key-skip" id="btn-shuffle"><span aria-hidden="true">⇄</span> SHUFFLE</button>
           </div>
 
           <div class="volume">
             <label class="volume-label" for="volume">VOL</label>
-            <input type="range" id="volume" min="0" max="100" step="1" value="80" aria-label="Volume">
-            <span class="volume-value" id="volume-value">80</span>
+            <input type="range" id="volume" min="0" max="100" step="1" value="20" aria-label="Volume">
+            <span class="volume-value" id="volume-value">20</span>
           </div>
+
+          <p class="radio-stream-meta" id="radio-track-count">21 FULL-LENGTH GAME OST TRACKS · NO-REPEAT SHUFFLE</p>
         </section>
 
-        <aside class="stations" aria-labelledby="stations-title">
-          <p class="stations-title" id="stations-title">Select disc</p>
-          <div class="station-list" role="radiogroup" aria-labelledby="stations-title" id="station-list"></div>
-          <figure class="radio-sai">
-            <picture data-sai-picture><source data-night="../assets/sai-lowpoly-white.webp" data-light="../assets/sai-lowpoly.webp" srcset="../assets/sai-lowpoly-white.webp"><img src="../assets/sai-lowpoly-white.webp" data-night="../assets/sai-lowpoly-white.webp" data-light="../assets/sai-lowpoly.webp" width="502" height="900" alt="Saisei, low-poly PS1 style, standing beside the radio." loading="lazy" decoding="async"></picture>
-            <figcaption><span lang="ja" translate="no">再生</span> DJ SAISEI · P2</figcaption>
-          </figure>
+        <aside class="radio-dance-stage" aria-label="Live beat-synced DJ">
+          <div class="sai-dancer-wrap">
+            <div class="sai-dance-ring" id="sai-dance-ring" aria-hidden="true"></div>
+            <div class="sai-dancer" id="sai-dancer">
+              <picture data-sai-picture>
+                <source data-night="/assets/sai-lowpoly-white.webp" data-light="/assets/sai-lowpoly.webp" srcset="/assets/sai-lowpoly-white.webp">
+                <img src="/assets/sai-lowpoly-white.webp" data-night="/assets/sai-lowpoly-white.webp" data-light="/assets/sai-lowpoly.webp" data-alt-night="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." data-alt-light="Sai, black-and-teal low-poly PS1 style, dancing to the beat beside Blank Radio." width="502" height="900" alt="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." decoding="async">
+              </picture>
+            </div>
+          </div>
+          <div class="radio-dance-meta">
+            <p class="radio-dance-caption"><span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-dj>DJ SEI · P2</span></p>
+            <span class="sai-dance-badge" id="sai-dance-badge">IDLE · CHILL</span>
+          </div>
         </aside>
       </div>
 
@@ -126,14 +137,18 @@
     <div class="wrap footer-in">
       <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
       <p class="footer-duo">Never one without the other.</p>
-      <a class="footer-credits" href="./credits.html">Credits &amp; Licenses</a>
+      <a class="footer-credits" href="/radio/credits.html">Credits &amp; Licenses</a>
     </div>
   </footer>
+  </div>
 
-  <audio id="radio-audio" preload="none" playsinline></audio>
-
-  <script src="data/stations.js?v=20261222-2"></script>
-  <script src="js/radio.js?v=20261222-3"></script>
-  <script src="../js/theme.js?v=20261222-2"></script>
+  <audio id="blank-radio-audio" crossorigin="anonymous" preload="auto" playsinline></audio>
+  <script src="/data/feats.js?v=20261222-4"></script>
+  <script src="/radio/data/stations.js?v=20261222-3"></script>
+  <script src="/js/theme.js?v=20261222-3"></script>
+  <script src="/js/app.js?v=20261222-8"></script>
+  <script src="/radio/js/radio.js?v=20261222-4"></script>
+  <script src="/radio/js/credits.js?v=20261222-2"></script>
+  <script src="/js/radio-core.js?v=20261222-1"></script>
 </body>
 </html>

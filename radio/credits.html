@@ -2,40 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
+  <!-- Theme: Night by default (Sei 生); Frost only if the visitor chose it (Sai 再). -->
   <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
   <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Credits &amp; Licenses | Blank Radio</title>
-  <meta name="description" content="Music credits and open licenses for the tracks on Blank Radio.">
+  <meta name="description" content="Music credits and open licenses for the full-length video game soundtracks on Blank Radio.">
   <meta name="author" content="Blank">
   <meta name="theme-color" content="#070D11">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://blankasone.github.io/radio/credits.html">
-  <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="../assets/favicon-32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/styles.css?v=20261222-9">
-  <link rel="stylesheet" href="css/radio.css?v=20261222-6">
-  <link rel="stylesheet" href="../css/theme.css?v=20261222-2">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/michroma.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=20261222-10">
+  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
+  <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
+  <link rel="stylesheet" href="/css/theme.css?v=20261222-3">
 </head>
 <body class="radio-page">
+  <div id="pjax-root">
   <a class="skip" href="#credits">Skip to the credits</a>
 
   <header class="site-header" id="top">
     <div class="wrap bar">
-      <a class="brand" href="../">
+      <a class="brand" href="/">
         <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, Hall of Feats</span>
       </a>
       <div class="bar-end">
         <nav class="site-nav" aria-label="Page">
-          <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
-          <a href="./">Radio</a>
+          <a href="/#hall"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
+          <a href="/radio/">Radio</a>
         </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Sai (Frost light mode)" title="Switch to Sai (Frost light mode)">
           <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
         </button>
       </div>
@@ -44,17 +46,17 @@
 
   <main id="credits" class="credits-main">
     <div class="wrap credits-wrap">
-      <a class="back-link" href="./"><span aria-hidden="true">←&nbsp;</span>Back to Radio</a>
+      <a class="back-link" href="/radio/"><span aria-hidden="true">←&nbsp;</span>Back to Radio</a>
       <div class="credits-head">
         <p class="kicker">Blank Radio <span class="kicker-sep" aria-hidden="true">/</span> Open-licensed game OST</p>
         <h1 class="credits-h1"><span class="chrome-text">CREDITS &amp; LICENSES</span></h1>
-        <p class="credits-lede">Every track on Blank Radio is a real soundtrack from an open-source game, used under its open license. Tracks are trimmed radio edits with fade-outs. This list updates itself whenever new tracks join the rotation.</p>
+        <p class="credits-lede">Every track on Blank Radio is a full-length soundtrack from a real open-source video game, used under its open license. No non-game music is ever added. This list updates itself whenever new tracks join the rotation.</p>
         <p class="credits-total" id="credits-total"></p>
       </div>
       <div id="credits-stations">
         <noscript><p>JavaScript is required to list the credits.</p></noscript>
       </div>
-      <p class="credits-foot"><a class="back-link" href="./"><span aria-hidden="true">←&nbsp;</span>Back to Radio</a></p>
+      <p class="credits-foot"><a class="back-link" href="/radio/"><span aria-hidden="true">←&nbsp;</span>Back to Radio</a></p>
     </div>
   </main>
 
@@ -62,12 +64,18 @@
     <div class="wrap footer-in">
       <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
       <p class="footer-duo">Never one without the other.</p>
-      <a class="footer-credits" href="./">Blank Radio</a>
+      <a class="footer-credits" href="/radio/">Blank Radio</a>
     </div>
   </footer>
+  </div>
 
-  <script src="data/stations.js?v=20261222-2"></script>
-  <script src="js/credits.js?v=20261222-1"></script>
-  <script src="../js/theme.js?v=20261222-2"></script>
+  <audio id="blank-radio-audio" crossorigin="anonymous" preload="auto" playsinline></audio>
+  <script src="/data/feats.js?v=20261222-4"></script>
+  <script src="/radio/data/stations.js?v=20261222-3"></script>
+  <script src="/js/theme.js?v=20261222-3"></script>
+  <script src="/js/app.js?v=20261222-8"></script>
+  <script src="/radio/js/radio.js?v=20261222-4"></script>
+  <script src="/radio/js/credits.js?v=20261222-2"></script>
+  <script src="/js/radio-core.js?v=20261222-1"></script>
 </body>
 </html>

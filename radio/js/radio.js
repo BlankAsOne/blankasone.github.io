@@ -1,389 +1,273 @@
-// Blank Radio: live disc radio. Random tracks per station, Saisei DJ bumpers, random skip.
+/* Blank Radio full page controller + beat-synced, song-specific dancing Sei (Dark) / Sai (Light). */
 (function () {
   "use strict";
 
-  var data = window.BLANK_RADIO || { stations: [], tracks: [], tags: [] };
-  var stations = data.stations;
-  var audio = document.getElementById("radio-audio");
-  var deck = document.getElementById("deck");
-  var btnTune = document.getElementById("btn-tune");
-  var btnTuneLabel = document.getElementById("btn-tune-label");
-  var btnSkip = document.getElementById("btn-skip");
-  var volume = document.getElementById("volume");
-  var volumeValue = document.getElementById("volume-value");
-  var statusText = document.getElementById("status-text");
-  var stationList = document.getElementById("station-list");
-  var eq = document.getElementById("eq");
-  var eqBars = Array.prototype.slice.call(eq.children);
-  var lcd = {
-    station: document.getElementById("lcd-station"),
-    mode: document.getElementById("lcd-mode"),
-    game: document.getElementById("lcd-game-name"),
-    album: document.getElementById("lcd-album-name"),
-    track: document.getElementById("lcd-track"),
-    license: document.getElementById("lcd-license"),
-    time: document.getElementById("lcd-time"),
-    bar: document.getElementById("lcd-progress-bar")
-  };
-
-  var state = {
-    on: false,
-    station: stations.length ? stations[0].id : "feats",
-    current: null,      // current track object
-    kind: null,         // "tag" | "track"
-    pendingTrack: null, // track to play after a bumper
-    sinceBumper: 0,     // automatic transitions since last bumper
-    nextBumperAt: 2,    // 2 or 3
-    lastTag: null,
-    token: 0            // invalidates stale async callbacks
-  };
-
-  function stationById(id) {
-    for (var i = 0; i < stations.length; i++) if (stations[i].id === id) return stations[i];
-    return stations[0];
-  }
-  function tracksFor(id) {
-    return data.tracks.filter(function (t) { return t.station === id; });
-  }
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-  function randomTrack(stationId, excludeId) {
-    var list = tracksFor(stationId);
-    if (list.length > 1 && excludeId) list = list.filter(function (t) { return t.id !== excludeId; });
-    return list.length ? pick(list) : null;
-  }
-  function randomTag() {
-    var list = data.tags;
-    if (list.length > 1 && state.lastTag) list = list.filter(function (t) { return t.id !== state.lastTag; });
-    var t = pick(list);
-    state.lastTag = t ? t.id : null;
-    return t;
-  }
-  function rollBumperGap() { return 2 + Math.floor(Math.random() * 2); }
+  var unsub = null;
+  var rafId = 0;
+  var mounted = false;
 
   function fmt(sec) {
-    if (!isFinite(sec) || sec < 0) sec = 0;
-    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    if (!isFinite(sec) || sec < 0) return "00:00";
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  function stationLabel(id) {
-    var s = stationById(id);
-    return "DISC " + s.disc + " · " + s.name;
-  }
-
-  // ---------- UI ----------
-  function renderStations() {
-    stationList.innerHTML = "";
-    stations.forEach(function (s) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "station";
-      b.setAttribute("role", "radio");
-      b.dataset.station = s.id;
-      b.setAttribute("aria-checked", s.id === state.station ? "true" : "false");
-      var n = tracksFor(s.id).length;
-      b.innerHTML =
-        '<span class="station-disc" aria-hidden="true"></span>' +
-        '<span class="station-text">' +
-        '<span class="station-no">DISC ' + s.disc + '</span>' +
-        '<span class="station-name"></span>' +
-        '<span class="station-vibe"></span>' +
-        "</span>" +
-        '<span class="station-count">' + n + " TRACKS</span>";
-      b.querySelector(".station-name").textContent = s.name;
-      b.querySelector(".station-vibe").textContent = s.vibe;
-      b.addEventListener("click", function () { selectStation(s.id); });
-      stationList.appendChild(b);
-    });
-  }
-
-  function updateStationUI() {
-    var s = stationById(state.station);
-    Array.prototype.forEach.call(stationList.children, function (b) {
-      b.setAttribute("aria-checked", b.dataset.station === state.station ? "true" : "false");
-    });
-    document.getElementById("disc-no").textContent = "DISC " + s.disc;
-    document.getElementById("disc-name").textContent = s.name;
-    lcd.station.textContent = stationLabel(state.station);
-  }
-
-  function updateTransportUI() {
-    deck.dataset.state = state.on ? "on" : "off";
-    statusText.textContent = state.on ? "ON AIR" : "OFF AIR";
-    btnTune.setAttribute("aria-pressed", state.on ? "true" : "false");
-    btnTuneLabel.textContent = state.on ? "TUNE OFF" : "TUNE IN";
-    btnSkip.disabled = !state.on;
-  }
-
-  function showStandby() {
-    deck.dataset.kind = "idle";
-    lcd.mode.textContent = "STANDBY";
-    lcd.track.textContent = "Press TUNE IN";
-    lcd.game.textContent = "BLANK RADIO";
-    lcd.album.textContent = "OPEN-LICENSED GAME OST";
-    lcd.license.textContent = "OPEN-LICENSED GAME OST";
-    lcd.time.textContent = "00:00 / 00:00";
-    lcd.bar.style.width = "0%";
-  }
-
-  function showTag(tag) {
-    deck.dataset.kind = "tag";
-    lcd.mode.textContent = "DJ DROP";
-    lcd.track.textContent = "Saisei: " + tag.name;
-    lcd.game.textContent = "DJ SAISEI";
-    lcd.album.textContent = "BLANK RADIO STATION ID";
-    lcd.license.textContent = "BLANK RADIO";
-    setMediaMetadata({ title: "Saisei: " + tag.name, artist: "DJ Saisei", album: "Blank Radio", artwork: ARTWORK });
-  }
-
-  function showTrack(track) {
-    deck.dataset.kind = "track";
-    lcd.mode.textContent = "ON AIR";
-    lcd.track.textContent = track.title;
-    lcd.game.textContent = track.game;
-    lcd.album.textContent = track.album || (track.game + " Official Soundtrack");
-    lcd.license.textContent = track.license;
-    setMediaMetadata({ title: track.title, artist: track.game, album: track.album || (track.game + " Official Soundtrack"), artwork: ARTWORK });
-  }
-
-  function updateTime() {
-    if (!state.on) return;
-    var d = audio.duration;
-    var cur = audio.currentTime || 0;
-    lcd.time.textContent = fmt(cur) + " / " + (isFinite(d) && d > 0 ? fmt(d) : "--:--");
-    lcd.bar.style.width = isFinite(d) && d > 0 ? Math.min(100, (cur / d) * 100) + "%" : "0%";
-  }
-
-
-  // ---------- Lock screen / system media controls ----------
-  var ARTWORK = [
-    { src: "../assets/icon-192.png", sizes: "192x192", type: "image/png" },
-    { src: "../assets/icon-512.png", sizes: "512x512", type: "image/png" }
-  ];
-  function setMediaMetadata(meta) {
-    if (!("mediaSession" in navigator) || typeof window.MediaMetadata !== "function") return;
-    try { navigator.mediaSession.metadata = meta ? new MediaMetadata(meta) : null; } catch (e) {}
-  }
-  function setPlaybackState(s) {
-    if (!("mediaSession" in navigator)) return;
-    try { navigator.mediaSession.playbackState = s; } catch (e) {}
-  }
-  function setupMediaSessionHandlers() {
-    if (!("mediaSession" in navigator) || !navigator.mediaSession.setActionHandler) return;
-    var handlers = {
-      play: function () { if (!state.on) { setupAnalyser(); tuneIn(); if (!eqRaf) drawEq(); } },
-      pause: function () { if (state.on) tuneOff(); },
-      stop: function () { if (state.on) tuneOff(); },
-      nexttrack: function () { skip(); }
-    };
-    Object.keys(handlers).forEach(function (k) {
-      try { navigator.mediaSession.setActionHandler(k, handlers[k]); } catch (e) {}
-    });
-  }
-
-  // ---------- Playback ----------
-  // Start playback synchronously inside the user gesture (required by iOS Safari).
-  function playSrc(src) {
-    var token = ++state.token;
-    try { audio.pause(); } catch (e) {}
-    audio.src = src;
-    var p = audio.play();
-    if (p && p.catch) {
-      p.catch(function (err) {
-        if (token !== state.token || !state.on) return;
-        if (err && err.name === "NotAllowedError") {
-          lcd.mode.textContent = "TAP TUNE IN";
-        }
-      });
-    }
-  }
-
-  function playTagThen(track) {
-    var tag = randomTag();
-    if (!tag) { playTrack(track); return; }
-    state.kind = "tag";
-    state.pendingTrack = track;
-    showTag(tag);
-    playSrc(tag.file);
-  }
-
-  function playTrack(track) {
-    if (!track) { tuneOff(); return; }
-    state.kind = "track";
-    state.pendingTrack = null;
-    state.current = track;
-    showTrack(track);
-    playSrc(track.file);
-    preloadNext();
-  }
-
-  function preloadNext() {
-    // Warm the cache with another track from this station so transitions are quick.
-    var t = randomTrack(state.station, state.current && state.current.id);
-    if (!t) return;
-    try { fetch(t.file, { cache: "force-cache" }).catch(function () {}); } catch (e) {}
-  }
-
-  function tuneIn() {
-    state.on = true;
-    state.sinceBumper = 0;
-    state.nextBumperAt = rollBumperGap();
-    updateTransportUI();
-    var track = randomTrack(state.station, null);
-    playTagThen(track);
-  }
-
-  function tuneOff() {
-    state.on = false;
-    state.token++;
-    state.kind = null;
-    state.pendingTrack = null;
-    try { audio.pause(); } catch (e) {}
-    audio.removeAttribute("src");
-    try { audio.load(); } catch (e) {}
-    updateTransportUI();
-    showStandby();
-    resetEq();
-    setMediaMetadata(null);
-    setPlaybackState("none");
-  }
-
-  function skip() {
-    if (!state.on) return;
-    var exclude = state.current ? state.current.id : null;
-    if (state.kind === "tag" && state.pendingTrack) {
-      // Skipping a bumper goes straight to a random track (not the previous one).
-      playTrack(randomTrack(state.station, exclude));
-      return;
-    }
-    playTrack(randomTrack(state.station, exclude));
-  }
-
-  function selectStation(id) {
-    if (id === state.station) return;
-    state.station = id;
-    updateStationUI();
-    if (state.on) {
-      // Switching discs while on air tunes straight into a random track on the new station.
-      state.sinceBumper = 0;
-      state.nextBumperAt = rollBumperGap();
-      playTrack(randomTrack(state.station, null));
-    } else {
-      showStandby();
-    }
-  }
-
-  function onEnded() {
-    if (!state.on) return;
-    if (state.kind === "tag") {
-      playTrack(state.pendingTrack || randomTrack(state.station, state.current && state.current.id));
-      return;
-    }
-    // Automatic track transition.
-    state.sinceBumper++;
-    var next = randomTrack(state.station, state.current && state.current.id);
-    if (state.sinceBumper >= state.nextBumperAt && data.tags.length) {
-      state.sinceBumper = 0;
-      state.nextBumperAt = rollBumperGap();
-      playTagThen(next);
-    } else {
-      playTrack(next);
-    }
-  }
-
-  function onError() {
-    if (!state.on) return;
-    // If a file fails, move to another random track on this station.
-    if (state.kind === "tag") { playTrack(state.pendingTrack || randomTrack(state.station, null)); return; }
-    var next = randomTrack(state.station, state.current && state.current.id);
-    if (next && (!state.current || next.id !== state.current.id)) playTrack(next);
-  }
-
-  // ---------- Equalizer ----------
-  var actx = null, analyser = null, freq = null, eqRaf = 0;
-  function setupAnalyser() {
-    if (actx) { if (actx.state === "suspended") actx.resume().catch(function () {}); return; }
-    var AC = window.AudioContext || window.webkitAudioContext;
-    // iOS routes media-element audio through Web Audio unreliably (silent output / mute switch),
-    // so iPhones and iPads keep native playback and use the animated fallback bars.
-    var iOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (!AC || iOS) return;
-    try {
-      actx = new AC();
-      var src = actx.createMediaElementSource(audio);
-      analyser = actx.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.75;
-      src.connect(analyser);
-      analyser.connect(actx.destination);
-      freq = new Uint8Array(analyser.frequencyBinCount);
-      if (actx.state === "suspended") actx.resume().catch(function () {});
-    } catch (e) { actx = null; analyser = null; }
-  }
-  function resetEq() {
-    if (eqRaf) cancelAnimationFrame(eqRaf);
-    eqRaf = 0;
-    eqBars.forEach(function (b) { b.style.height = ""; });
-  }
-  function drawEq() {
-    if (!state.on) { resetEq(); return; }
-    if (analyser) {
-      analyser.getByteFrequencyData(freq);
-      for (var i = 0; i < eqBars.length; i++) {
-        var v = freq[Math.min(freq.length - 1, i + 1)] / 255;
-        eqBars[i].style.height = Math.max(10, Math.round(v * 100)) + "%";
-      }
-    } else {
-      var t = performance.now() / 1000;
-      var playing = !audio.paused;
-      for (var j = 0; j < eqBars.length; j++) {
-        var h = playing ? 20 + 70 * Math.abs(Math.sin(t * (2.2 + j * 0.37) + j)) * (0.5 + 0.5 * Math.sin(t * 1.3 + j)) : 12;
-        eqBars[j].style.height = Math.round(h) + "%";
-      }
-    }
-    eqRaf = requestAnimationFrame(drawEq);
-  }
-
-  // ---------- Volume ----------
-  function applyVolume() {
-    var v = Math.max(0, Math.min(100, Number(volume.value) || 0));
-    audio.volume = v / 100;
-    volumeValue.textContent = String(v);
-    try { localStorage.setItem("blank-radio-volume", String(v)); } catch (e) {}
-  }
-  try {
-    var saved = localStorage.getItem("blank-radio-volume");
-    if (saved !== null && saved !== "" && isFinite(Number(saved))) volume.value = String(Math.max(0, Math.min(100, Number(saved))));
-  } catch (e) {}
-
-  // ---------- Wire up ----------
-  btnTune.addEventListener("click", function () {
-    setupAnalyser();
-    if (state.on) { tuneOff(); } else { tuneIn(); if (!eqRaf) drawEq(); }
-  });
-  btnSkip.addEventListener("click", skip);
-  volume.addEventListener("input", applyVolume);
-  audio.addEventListener("ended", onEnded);
-  audio.addEventListener("error", onError);
-  audio.addEventListener("timeupdate", updateTime);
-  audio.addEventListener("loadedmetadata", updateTime);
-  audio.addEventListener("play", function () { if (state.on && !eqRaf) drawEq(); if (state.on) setPlaybackState("playing"); });
-  setupMediaSessionHandlers();
-
-  document.addEventListener("keydown", function (e) {
-    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
-    if (e.key === "ArrowRight" && state.on) { e.preventDefault(); skip(); }
-  });
-
-  renderStations();
-  updateStationUI();
-  updateTransportUI();
-  showStandby();
-  applyVolume();
-
-  // Expose a tiny debug hook for verification (read-only state snapshot).
-  window.BLANK_RADIO_STATE = function () {
-    return { on: state.on, station: state.station, kind: state.kind, track: state.current ? state.current.id : null, sinceBumper: state.sinceBumper, nextBumperAt: state.nextBumperAt, src: audio.getAttribute("src"), paused: audio.paused };
+  var STYLE_LABELS = {
+    hype: "HYPE BOUNCE",
+    bounce: "ARCADE BOUNCE",
+    groove: "CYBER GROOVE",
+    sway: "MELODIC SWAY",
+    chill: "CHILL VIBE"
   };
+
+  function mount() {
+    unmount();
+    var core = window.BLANK_RADIO_CORE;
+    var deck = document.getElementById("deck");
+    if (!core || !deck) return;
+    mounted = true;
+
+    var btnTune = document.getElementById("btn-tune");
+    var btnTuneLabel = document.getElementById("btn-tune-label");
+    var btnShuffle = document.getElementById("btn-shuffle");
+    var volume = document.getElementById("volume");
+    var volumeValue = document.getElementById("volume-value");
+    var statusText = document.getElementById("status-text");
+    var eq = document.getElementById("eq");
+    var eqBars = eq ? Array.prototype.slice.call(eq.children) : [];
+    var dancer = document.getElementById("sai-dancer");
+    var danceRing = document.getElementById("sai-dance-ring");
+    var danceBadge = document.getElementById("sai-dance-badge");
+    var trackCountEl = document.getElementById("radio-track-count");
+
+    var lcd = {
+      stream: document.getElementById("lcd-station"),
+      mode: document.getElementById("lcd-mode"),
+      game: document.getElementById("lcd-game-name"),
+      album: document.getElementById("lcd-album-name"),
+      track: document.getElementById("lcd-track"),
+      license: document.getElementById("lcd-license"),
+      time: document.getElementById("lcd-time"),
+      bar: document.getElementById("lcd-progress-bar")
+    };
+
+    if (trackCountEl) {
+      trackCountEl.textContent = core.tracks.length + " FULL-LENGTH GAME OST TRACKS · NO-REPEAT SHUFFLE";
+    }
+
+    btnTune.addEventListener("click", function () { core.togglePlay(); });
+    btnShuffle.addEventListener("click", function () { core.shuffleNext(); });
+    volume.addEventListener("input", function () { core.setVolume(Number(volume.value) / 100); });
+
+    function renderSnapshot(snap) {
+      var on = snap.playing;
+      deck.setAttribute("data-state", on ? "on" : "off");
+      deck.setAttribute("data-kind", snap.kind === "tag" ? "tag" : "track");
+      btnTune.setAttribute("aria-pressed", on ? "true" : "false");
+      btnTuneLabel.textContent = on ? "PAUSE" : (snap.awaitingGesture ? "START RADIO" : "TUNE IN");
+      btnShuffle.disabled = false;
+
+      if (statusText) {
+        statusText.textContent = on ? (snap.kind === "tag" ? "DJ DROP" : "ON AIR") : (snap.awaitingGesture ? "TAP TO START" : "PAUSED");
+      }
+
+      var pct = Math.round((snap.muted ? 0 : snap.volume) * 100);
+      if (document.activeElement !== volume) volume.value = String(pct);
+      if (volumeValue) volumeValue.textContent = String(pct);
+
+      if (lcd.stream) lcd.stream.textContent = "BLANK RADIO · UNIFIED STREAM";
+      if (snap.kind === "tag" && snap.tag) {
+        var isLight = document.documentElement.getAttribute("data-theme") === "light";
+        if (lcd.mode) lcd.mode.textContent = "DJ DROP";
+        if (lcd.track) lcd.track.textContent = "Saisei: " + snap.tag.name;
+        if (lcd.game) lcd.game.textContent = isLight ? "DJ SAI · P2" : "DJ SEI · P2";
+        if (lcd.album) lcd.album.textContent = "BLANK RADIO";
+        if (lcd.license) lcd.license.textContent = "ORIGINAL TAG";
+        if (danceBadge) danceBadge.textContent = "ON MIC · DJ DROP";
+      } else if (snap.track) {
+        var t = snap.track;
+        if (lcd.mode) lcd.mode.textContent = on ? (Math.round(t.bpm || 120) + " BPM") : (snap.awaitingGesture ? "READY · 20%" : "PAUSED");
+        if (lcd.track) lcd.track.textContent = t.title;
+        if (lcd.game) lcd.game.textContent = t.game;
+        if (lcd.album) lcd.album.textContent = t.album || t.game;
+        if (lcd.license) lcd.license.textContent = t.artist + " · " + t.license;
+        if (danceBadge) {
+          var sLabel = STYLE_LABELS[t.danceStyle] || "GROOVE";
+          danceBadge.textContent = on ? (Math.round(t.bpm || 120) + " BPM · " + sLabel) : "IDLE · CHILL";
+        }
+      }
+    }
+
+    unsub = core.subscribe(renderSnapshot);
+
+    // Smooth interpolated dance transform state
+    var smooth = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, skew: 0, glow: 0.25 };
+    var smoothBass = 0;
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function tick(nowMs) {
+      if (!mounted) return;
+      rafId = window.requestAnimationFrame(tick);
+
+      var bs = core.getBeatState();
+      var levels = core.getAudioLevels();
+
+      // Update LCD time & progress
+      if (lcd.time) lcd.time.textContent = fmt(bs.currentTime) + " / " + fmt(bs.duration);
+      if (lcd.bar) {
+        var p = bs.duration > 0 ? Math.min(100, (bs.currentTime / bs.duration) * 100) : 0;
+        lcd.bar.style.width = p.toFixed(1) + "%";
+      }
+
+      // Smooth bass amplitude (fast attack, medium decay)
+      var rawBass = levels.bass || 0;
+      smoothBass = rawBass > smoothBass
+        ? smoothBass + (rawBass - smoothBass) * 0.48
+        : smoothBass + (rawBass - smoothBass) * 0.16;
+
+      // Update EQ bars
+      if (eqBars.length) {
+        for (var i = 0; i < eqBars.length; i++) {
+          var h = 16;
+          if (bs.playing) {
+            if (levels.bars) {
+              var bin = Math.min(levels.bars.length - 1, 1 + i * 3);
+              h = Math.max(16, Math.min(100, Math.round((levels.bars[bin] / 255) * 95) + 12));
+            } else {
+              // Beat-locked fallback if AudioContext hasn't resumed yet
+              var wave = 0.5 + 0.5 * Math.sin(bs.beatPhase * Math.PI * 2 + i * 0.65);
+              h = Math.round(22 + wave * 68);
+            }
+          }
+          eqBars[i].style.height = h + "%";
+        }
+      }
+
+      // Beat-synced, song-specific choreography for Sei/Sai
+      if (!dancer) return;
+
+      var tx = 0, ty = 0, rot = 0, sx = 1, sy = 1, skew = 0, glow = 0.22;
+      var idleSec = nowMs * 0.001;
+
+      if (!bs.playing || reducedMotion) {
+        // Chill idle breathing motion
+        var breath = Math.sin(idleSec * 1.65);
+        ty = reducedMotion ? 0 : breath * -2.2;
+        sy = reducedMotion ? 1 : 1 + breath * 0.008;
+        sx = reducedMotion ? 1 : 1 - breath * 0.005;
+        rot = reducedMotion ? 0 : Math.sin(idleSec * 0.85) * 0.6;
+        glow = bs.playing ? (0.35 + smoothBass * 0.45) : (0.18 + 0.06 * (0.5 + 0.5 * breath));
+      } else if (bs.kind === "tag") {
+        // DJ drop on-mic hype vibe
+        var pulse = Math.pow(Math.sin(idleSec * Math.PI * 4.2), 2);
+        ty = -pulse * 9;
+        rot = Math.sin(idleSec * Math.PI * 2.1) * 3.5;
+        sy = 1 + pulse * 0.025;
+        sx = 1 - pulse * 0.015;
+        glow = 0.55 + pulse * 0.45;
+      } else {
+        // Exact beat-locked dance!
+        // beatPhase: 0.0 = downbeat, 0.5 = upbeat
+        // halfPhase: 2-beat cycle (left/right alternating)
+        // barPhase:  4-beat phrase
+        var bp = bs.beatPhase;
+        var hp = bs.halfPhase;
+        var brp = bs.barPhase;
+        var beatHit = Math.exp(-bp * 6.5); // crisp sharp impact right on beat 0.0
+        var beatBounce = Math.abs(Math.sin(bp * Math.PI));
+        var lr2 = Math.sin(hp * Math.PI * 2);
+        var lr4 = Math.sin(brp * Math.PI * 2);
+        // Scale intensity dynamically with live bass so quiet intros stay subtle and drops hit hard!
+        var dyn = 0.55 + Math.min(1, smoothBass * 1.5) * 0.65;
+        var style = bs.danceStyle || "groove";
+
+        if (style === "hype") {
+          // Sharp energetic knee-bounce + crisp alternating shoulder snap on every beat
+          ty = -(beatHit * 13 + beatBounce * 5) * dyn;
+          tx = lr2 * 7.5 * dyn;
+          rot = lr2 * 4.8 * dyn + (beatHit * (lr2 >= 0 ? 1.8 : -1.8) * dyn);
+          skew = lr2 * -2.2 * dyn;
+          sy = 1 - beatHit * 0.045 * dyn + beatBounce * 0.03 * dyn;
+          sx = 1 + beatHit * 0.035 * dyn - beatBounce * 0.018 * dyn;
+          glow = 0.4 + beatHit * 0.55 * dyn;
+        } else if (style === "bounce") {
+          // Buoyant arcade hop + playful side-to-side lean
+          var hop = Math.sin(bp * Math.PI);
+          ty = -(hop * 14.5) * dyn;
+          tx = lr2 * 6.5 * dyn;
+          rot = lr2 * 3.6 * dyn;
+          skew = lr2 * -1.4 * dyn;
+          sy = 1 - beatHit * 0.038 * dyn + hop * 0.028 * dyn;
+          sx = 1 + beatHit * 0.028 * dyn - hop * 0.015 * dyn;
+          glow = 0.35 + beatHit * 0.48 * dyn;
+        } else if (style === "groove") {
+          // Smooth figure-8 hip sway + head-nod bob on every beat
+          ty = -(beatHit * 7.5 + Math.sin(hp * Math.PI * 4) * 3.2) * dyn;
+          tx = lr2 * 9.5 * dyn;
+          rot = Math.cos(hp * Math.PI * 2) * 3.4 * dyn;
+          skew = lr2 * -2.6 * dyn;
+          sy = 1 - beatHit * 0.026 * dyn + 0.012 * Math.sin(hp * Math.PI * 4);
+          sx = 1 + beatHit * 0.018 * dyn;
+          glow = 0.32 + beatHit * 0.42 * dyn;
+        } else if (style === "sway") {
+          // Graceful wide 4-beat orchestral pendulum sway + melodic lift
+          ty = -(Math.abs(Math.sin(hp * Math.PI)) * 6.5 + beatHit * 3.0) * dyn;
+          tx = lr4 * 11.5 * dyn;
+          rot = lr4 * 4.2 * dyn;
+          skew = lr4 * -1.5 * dyn;
+          sy = 1 + Math.sin(hp * Math.PI * 2) * 0.016 * dyn;
+          sx = 1 - Math.sin(hp * Math.PI * 2) * 0.01 * dyn;
+          glow = 0.28 + beatHit * 0.32 * dyn;
+        } else {
+          // chill: mellow relaxed head-bob + gentle side vibe
+          ty = -(beatHit * 4.5 + Math.sin(hp * Math.PI * 2) * 2.2) * dyn;
+          tx = lr4 * 6.5 * dyn;
+          rot = lr4 * 2.3 * dyn;
+          skew = lr4 * -0.8 * dyn;
+          sy = 1 + Math.sin(bp * Math.PI * 2) * 0.012 * dyn;
+          sx = 1 - Math.sin(bp * Math.PI * 2) * 0.008 * dyn;
+          glow = 0.24 + beatHit * 0.26 * dyn;
+        }
+      }
+
+      // Smooth interpolation so pausing/switching songs never snaps abruptly
+      var k = bs.playing ? 0.34 : 0.10;
+      smooth.x += (tx - smooth.x) * k;
+      smooth.y += (ty - smooth.y) * k;
+      smooth.rot += (rot - smooth.rot) * k;
+      smooth.sx += (sx - smooth.sx) * k;
+      smooth.sy += (sy - smooth.sy) * k;
+      smooth.skew += (skew - smooth.skew) * k;
+      smooth.glow += (glow - smooth.glow) * 0.25;
+
+      dancer.style.transform =
+        "translate3d(" + smooth.x.toFixed(2) + "px," + smooth.y.toFixed(2) + "px,0) " +
+        "rotate(" + smooth.rot.toFixed(2) + "deg) " +
+        "skewX(" + smooth.skew.toFixed(2) + "deg) " +
+        "scale(" + smooth.sx.toFixed(4) + "," + smooth.sy.toFixed(4) + ")";
+
+      if (danceRing) {
+        var rScale = 0.92 + smooth.glow * 0.22;
+        danceRing.style.opacity = Math.min(1, smooth.glow).toFixed(3);
+        danceRing.style.transform = "scale(" + rScale.toFixed(3) + ")";
+      }
+    }
+
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function unmount() {
+    mounted = false;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (unsub) {
+      unsub();
+      unsub = null;
+    }
+  }
+
+  window.BLANK_RADIO_VIEW = { mount: mount, unmount: unmount };
 })();

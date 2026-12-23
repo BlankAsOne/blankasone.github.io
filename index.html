@@ -12,9 +12,9 @@
   <meta name="theme-color" content="#070D11">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://blankasone.github.io/">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Blank">
@@ -35,10 +35,13 @@
   <meta name="twitter:image:alt" content="Saisei holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=20261222-9">
-  <link rel="stylesheet" href="css/theme.css?v=20261222-2">
+  <link rel="stylesheet" href="/css/styles.css?v=20261222-10">
+  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
+  <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
+  <link rel="stylesheet" href="/css/theme.css?v=20261222-3">
 </head>
 <body>
+  <div id="pjax-root">
   <a class="skip" href="#hall">Skip to the Hall of Feats</a>
 
   <header class="site-header" id="top">
@@ -50,9 +53,9 @@
         <nav class="site-nav" aria-label="Page">
           <a href="#hall">Hall<span class="nav-rest"> of Feats</span></a>
           <a href="#find">Find<span class="nav-rest"> Blank</span></a>
-          <a href="radio/">Radio</a>
+          <a href="/radio/">Radio</a>
         </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Sai (Frost light mode)" title="Switch to Sai (Frost light mode)">
           <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
         </button>
       </div>
@@ -83,7 +86,7 @@
           <source data-night="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-light="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w">
           <img src="assets/sai-two-sais-white-night.webp" srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-night="assets/sai-two-sais-white-night.webp" data-night-srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-light="assets/sai-two-sais.webp" data-light-srcset="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1333" alt="Two Sais: Saisei facing forward, with a strip across her eyes showing her low-poly self." fetchpriority="high" decoding="async">
           </picture>
-          <figcaption class="hero-caption"><span lang="ja" translate="no">再生</span><span>Saisei</span></figcaption>
+          <figcaption class="hero-caption"><span lang="ja" translate="no" data-char-kanji>生</span><span data-char-name>Sei</span></figcaption>
         </figure>
       </div>
     </section>
@@ -268,8 +271,14 @@
     <div class="case-lid"></div>
   </div>
 
-  <script src="data/feats.js?v=20261222-4"></script>
-  <script src="js/app.js?v=20261222-7"></script>
-  <script src="js/theme.js?v=20261222-2"></script>
+  </div>
+  <audio id="blank-radio-audio" crossorigin="anonymous" preload="auto" playsinline></audio>
+  <script src="/data/feats.js?v=20261222-4"></script>
+  <script src="/radio/data/stations.js?v=20261222-3"></script>
+  <script src="/js/theme.js?v=20261222-3"></script>
+  <script src="/js/app.js?v=20261222-8"></script>
+  <script src="/radio/js/radio.js?v=20261222-4"></script>
+  <script src="/radio/js/credits.js?v=20261222-2"></script>
+  <script src="/js/radio-core.js?v=20261222-1"></script>
 </body>
 </html>

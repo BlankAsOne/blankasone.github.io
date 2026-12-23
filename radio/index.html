@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-9">
   <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
   <link rel="stylesheet" href="/css/theme.css?v=20261222-5">
-  <link rel="stylesheet" href="/css/dragon-court.css?v=20261223-1">
+  <link rel="stylesheet" href="/css/dragon-court.css?v=20261223-3">
 </head>
 <body class="radio-page radio-full-view">
   <div id="pjax-root">
@@ -73,7 +73,7 @@
       <div class="deck-stage-unified">
         <section class="deck" id="deck" aria-labelledby="deck-label" data-state="off">
           <div class="deck-top">
-            <p class="deck-brand" id="deck-label" translate="no"><span class="mark" lang="ja">「　」</span> BLANK DISC <span class="deck-model">RADIO</span></p>
+            <p class="deck-brand" id="deck-label" translate="no"><span class="mark" lang="ja">「　」</span> BLANK RADIO </p>
             <p class="deck-status" id="status-pill"><span class="status-dot" aria-hidden="true"></span><span id="status-text">ON AIR</span></p>
           </div>
 
@@ -91,30 +91,30 @@
                       <circle cx="200" cy="200" r="56" fill="black"/>
                     </mask>
                     <linearGradient id="cd-metal" x1="15%" y1="10%" x2="85%" y2="90%">
-                      <stop offset="0%" stop-color="#f2f9fb"/>
-                      <stop offset="22%" stop-color="#c3d5dc"/>
-                      <stop offset="44%" stop-color="#f8fcfd"/>
-                      <stop offset="62%" stop-color="#a8c1ca"/>
-                      <stop offset="82%" stop-color="#e3eff3"/>
-                      <stop offset="100%" stop-color="#b8cdd5"/>
+                      <stop offset="0%" stop-color="#1d1b24"/>
+                      <stop offset="22%" stop-color="#0b0a0f"/>
+                      <stop offset="44%" stop-color="#23202b"/>
+                      <stop offset="62%" stop-color="#08070b"/>
+                      <stop offset="82%" stop-color="#1a1821"/>
+                      <stop offset="100%" stop-color="#0a090d"/>
                     </linearGradient>
                     <linearGradient id="cd-prism" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#2fd3d3" stop-opacity="0.22"/>
+                      <stop offset="0%" stop-color="#1f7a5c" stop-opacity="0.20"/>
                       <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06"/>
-                      <stop offset="55%" stop-color="#9e92e8" stop-opacity="0.18"/>
-                      <stop offset="78%" stop-color="#2fd3d3" stop-opacity="0.16"/>
+                      <stop offset="55%" stop-color="#e7c56a" stop-opacity="0.14"/>
+                      <stop offset="78%" stop-color="#1f7a5c" stop-opacity="0.16"/>
                       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
                     </linearGradient>
                     <linearGradient id="cd-ink" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stop-color="#0b1f26" stop-opacity="0.92"/>
-                      <stop offset="52%" stop-color="#173842" stop-opacity="0.88"/>
-                      <stop offset="100%" stop-color="#0c262e" stop-opacity="0.95"/>
+                      <stop offset="0%" stop-color="#f8e8b0" stop-opacity="0.98"/>
+                      <stop offset="52%" stop-color="#e7c56a" stop-opacity="0.96"/>
+                      <stop offset="100%" stop-color="#a87f33" stop-opacity="0.98"/>
                     </linearGradient>
                     <linearGradient id="cd-teal-bar" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#0f6f72" stop-opacity="0.15"/>
-                      <stop offset="30%" stop-color="#1fa3a3" stop-opacity="0.58"/>
-                      <stop offset="70%" stop-color="#1fa3a3" stop-opacity="0.58"/>
-                      <stop offset="100%" stop-color="#0f6f72" stop-opacity="0.15"/>
+                      <stop offset="0%" stop-color="#9c7632" stop-opacity="0.25"/>
+                      <stop offset="30%" stop-color="#e7c56a" stop-opacity="0.75"/>
+                      <stop offset="70%" stop-color="#e7c56a" stop-opacity="0.75"/>
+                      <stop offset="100%" stop-color="#9c7632" stop-opacity="0.25"/>
                     </linearGradient>
                     <path id="cd-top-arc" d="M 52,200 A 148,148 0 0,1 348,200"/>
                     <path id="cd-bot-arc" d="M 348,200 A 148,148 0 0,1 52,200"/>
@@ -126,43 +126,43 @@
                     <circle cx="200" cy="200" r="199" fill="url(#cd-prism)"/>
 
                     <!-- Subtle CD optical track rings -->
-                    <circle cx="200" cy="200" r="186" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
-                    <circle cx="200" cy="200" r="168" fill="none" stroke="#18343d" stroke-opacity="0.1" stroke-width="0.8"/>
-                    <circle cx="200" cy="200" r="134" fill="none" stroke="#18343d" stroke-opacity="0.08" stroke-width="0.7"/>
-                    <circle cx="200" cy="200" r="96" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.8"/>
+                    <circle cx="200" cy="200" r="186" fill="none" stroke="#e7c56a" stroke-opacity="0.28" stroke-width="1"/>
+                    <circle cx="200" cy="200" r="168" fill="none" stroke="#e7c56a" stroke-opacity="0.12" stroke-width="0.8"/>
+                    <circle cx="200" cy="200" r="134" fill="none" stroke="#e7c56a" stroke-opacity="0.10" stroke-width="0.7"/>
+                    <circle cx="200" cy="200" r="96" fill="none" stroke="#e7c56a" stroke-opacity="0.22" stroke-width="0.8"/>
 
                     <!-- Full-bleed edge-to-edge Y2K Blank silkscreen artwork, cleanly punched out by center hub -->
                     <g mask="url(#cd-print-mask)">
                       <!-- Geometric diagonal Y2K CD accent bands -->
                       <rect x="0" y="138" width="400" height="3" fill="url(#cd-teal-bar)"/>
                       <rect x="0" y="259" width="400" height="3" fill="url(#cd-teal-bar)"/>
-                      <line x1="200" y1="14" x2="200" y2="386" stroke="#0d2931" stroke-opacity="0.11" stroke-width="1"/>
-                      <line x1="14" y1="200" x2="386" y2="200" stroke="#0d2931" stroke-opacity="0.11" stroke-width="1"/>
+                      <line x1="200" y1="14" x2="200" y2="386" stroke="#e7c56a" stroke-opacity="0.14" stroke-width="1"/>
+                      <line x1="14" y1="200" x2="386" y2="200" stroke="#e7c56a" stroke-opacity="0.14" stroke-width="1"/>
 
                       <!-- Oversized Blank main-page display wordmark spanning the full CD width & crossing center hole -->
-                      <text x="200" y="120" text-anchor="middle" fill="#0d3138" fill-opacity="0.82" font-family="'Blank Marks','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif" font-size="60" letter-spacing="8">「　」</text>
+                      <text x="200" y="120" text-anchor="middle" fill="#e7c56a" fill-opacity="0.95" font-family="'Blank Marks','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif" font-size="60" letter-spacing="8">「　」</text>
                       <text x="200" y="232" text-anchor="middle" fill="url(#cd-ink)" font-family="'Michroma','Inter',sans-serif" font-style="italic" font-size="88" letter-spacing="2">Blank</text>
 
                       <!-- Crisp Y2K technical CD rim lettering -->
-                      <text fill="#0d2f36" fill-opacity="0.62" font-family="'Michroma','Inter',sans-serif" font-size="10.5" letter-spacing="4.2">
+                      <text fill="#e7c56a" fill-opacity="0.72" font-family="'Michroma','Inter',sans-serif" font-size="10.5" letter-spacing="4.2">
                         <textPath href="#cd-top-arc" startOffset="50%" text-anchor="middle">COMPACT DISC · DIGITAL AUDIO</textPath>
                       </text>
-                      <text fill="#0d2f36" fill-opacity="0.56" font-family="'Michroma','Inter',sans-serif" font-size="9.5" letter-spacing="3.8">
+                      <text fill="#e7c56a" fill-opacity="0.64" font-family="'Michroma','Inter',sans-serif" font-size="9.5" letter-spacing="3.8">
                         <textPath href="#cd-bot-arc" startOffset="50%" text-anchor="middle">STEREO · PCM 44.1KHZ · P1/P2</textPath>
                       </text>
 
                       <!-- Lower Y2K catalog mark -->
-                      <text x="200" y="302" text-anchor="middle" fill="#0f6f72" fill-opacity="0.78" font-family="'Michroma','Inter',sans-serif" font-size="11" letter-spacing="4.5">DISC · 00</text>
+                      <text x="200" y="302" text-anchor="middle" fill="#e7c56a" fill-opacity="0.85" font-family="'Michroma','Inter',sans-serif" font-size="11" letter-spacing="4.5">DISC · 00</text>
                     </g>
 
                     <!-- Clear inner polycarbonate clamping ring (authentic CD center hub) -->
-                    <circle cx="200" cy="200" r="56" fill="rgba(235,246,249,0.42)" stroke="rgba(15,40,48,0.22)" stroke-width="1.5"/>
-                    <circle cx="200" cy="200" r="46" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
-                    <circle cx="200" cy="200" r="39" fill="none" stroke="rgba(15,40,48,0.16)" stroke-width="1" stroke-dasharray="3 3"/>
-                    <circle cx="200" cy="200" r="33" fill="none" stroke="rgba(15,40,48,0.38)" stroke-width="2"/>
+                    <circle cx="200" cy="200" r="56" fill="rgba(231,197,106,0.10)" stroke="rgba(231,197,106,0.45)" stroke-width="1.5"/>
+                    <circle cx="200" cy="200" r="46" fill="none" stroke="rgba(246,227,166,0.55)" stroke-width="1.2"/>
+                    <circle cx="200" cy="200" r="39" fill="none" stroke="rgba(231,197,106,0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+                    <circle cx="200" cy="200" r="33" fill="none" stroke="rgba(231,197,106,0.6)" stroke-width="2"/>
 
                     <!-- Outer bevel rim -->
-                    <circle cx="200" cy="200" r="198" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2.5"/>
+                    <circle cx="200" cy="200" r="198" fill="none" stroke="rgba(231,197,106,0.75)" stroke-width="2.5"/>
                   </g>
                 </svg>
               </div>

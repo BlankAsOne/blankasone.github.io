@@ -87,8 +87,8 @@
   // At 120 BPM, 4 beats = 2.0s -> 24 FPS true fluid motion!
   // At 145 BPM, 3 beats = 1.24s -> ~38 FPS punchy hype energy!
   var BEATS_PER_LOOP = {
-    sai: { hype: 3.0, bounce: 4.0, groove: 4.0, sway: 5.0, chill: 6.0 },
-    sei: { hype: 3.5, bounce: 4.0, groove: 4.5, sway: 6.0, chill: 6.0 }
+    sai: { hype: 7.0, bounce: 8.0, groove: 8.0, sway: 10.0, chill: 10.0 },
+    sei: { hype: 8.0, bounce: 8.0, groove: 10.0, sway: 12.0, chill: 12.0 }
   };
 
   function mount() {
@@ -382,7 +382,7 @@
         ty = -idleWave * 1.5;
         glow = 0.18 + 0.08 * idleWave;
       } else if (bs.kind === "tag") {
-        frameIdx = Math.floor(idleSec * 18) % FRAME_COUNT;
+        frameIdx = Math.floor(idleSec * 12) % FRAME_COUNT;
         var pulse = Math.pow(Math.sin(idleSec * Math.PI * (isSai ? 3.2 : 2.2)), 2);
         ty = -pulse * (isSai ? 3.2 : 1.8);
         glow = 0.5 + pulse * 0.42;

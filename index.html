@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
+  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="light")document.addEventListener("DOMContentLoaded",function(){var p=document.querySelector("[data-hero-picture]");if(!p)return;var a=p.querySelector("source"),m=p.querySelector("img");if(a)a.srcset=a.getAttribute("data-light");if(m){m.srcset=m.getAttribute("data-light-srcset");m.src=m.getAttribute("data-light");}});})();</script>
+  <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blank | Hall of Feats</title>
   <meta name="description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
   <meta name="author" content="Blank">
-  <meta name="theme-color" content="#EEF6F8">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#070D11">
+  <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://blankasone.github.io/">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
@@ -32,7 +35,8 @@
   <meta name="twitter:image:alt" content="Saisei holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=20261222-8">
+  <link rel="stylesheet" href="css/styles.css?v=20261222-9">
+  <link rel="stylesheet" href="css/theme.css?v=20261222-2">
 </head>
 <body>
   <a class="skip" href="#hall">Skip to the Hall of Feats</a>
@@ -42,11 +46,16 @@
       <a class="brand" href="#top">
         <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, back to top</span>
       </a>
-      <nav class="site-nav" aria-label="Page">
-        <a href="#hall">Hall<span class="nav-rest"> of Feats</span></a>
-        <a href="#find">Find<span class="nav-rest"> Blank</span></a>
-        <a href="radio/">Radio</a>
-      </nav>
+      <div class="bar-end">
+        <nav class="site-nav" aria-label="Page">
+          <a href="#hall">Hall<span class="nav-rest"> of Feats</span></a>
+          <a href="#find">Find<span class="nav-rest"> Blank</span></a>
+          <a href="radio/">Radio</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+          <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -70,7 +79,10 @@
           <a class="hero-cta" href="#hall"><span class="tri" aria-hidden="true"></span>Select feat</a>
         </div>
         <figure class="hero-art">
-          <img src="assets/sai-two-sais.webp" srcset="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1333" alt="Two Sais: Saisei facing forward, with a strip across her eyes showing her low-poly self." fetchpriority="high" decoding="async">
+          <picture data-hero-picture>
+          <source data-night="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-light="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w">
+          <img src="assets/sai-two-sais-white-night.webp" srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-night="assets/sai-two-sais-white-night.webp" data-night-srcset="assets/sai-two-sais-white-night-600.webp 600w, assets/sai-two-sais-white-night.webp 1000w" data-light="assets/sai-two-sais.webp" data-light-srcset="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1333" alt="Two Sais: Saisei facing forward, with a strip across her eyes showing her low-poly self." fetchpriority="high" decoding="async">
+          </picture>
           <figcaption class="hero-caption"><span lang="ja" translate="no">再生</span><span>Saisei</span></figcaption>
         </figure>
       </div>
@@ -257,6 +269,7 @@
   </div>
 
   <script src="data/feats.js?v=20261222-4"></script>
-  <script src="js/app.js?v=20261222-6"></script>
+  <script src="js/app.js?v=20261222-7"></script>
+  <script src="js/theme.js?v=20261222-2"></script>
 </body>
 </html>

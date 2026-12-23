@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
+  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+  <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Credits &amp; Licenses | Blank Radio</title>
   <meta name="description" content="Music credits and open licenses for the tracks on Blank Radio.">
   <meta name="author" content="Blank">
-  <meta name="theme-color" content="#EEF6F8">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#070D11">
+  <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://blankasone.github.io/radio/credits.html">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -15,8 +18,9 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/styles.css?v=20261222-8">
+  <link rel="stylesheet" href="../css/styles.css?v=20261222-9">
   <link rel="stylesheet" href="css/radio.css?v=20261222-6">
+  <link rel="stylesheet" href="../css/theme.css?v=20261222-2">
 </head>
 <body class="radio-page">
   <a class="skip" href="#credits">Skip to the credits</a>
@@ -26,10 +30,15 @@
       <a class="brand" href="../">
         <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, Hall of Feats</span>
       </a>
-      <nav class="site-nav" aria-label="Page">
-        <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
-        <a href="./">Radio</a>
-      </nav>
+      <div class="bar-end">
+        <nav class="site-nav" aria-label="Page">
+          <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
+          <a href="./">Radio</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+          <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -59,5 +68,6 @@
 
   <script src="data/stations.js?v=20261222-2"></script>
   <script src="js/credits.js?v=20261222-1"></script>
+  <script src="../js/theme.js?v=20261222-2"></script>
 </body>
 </html>

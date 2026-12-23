@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
+  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="light")document.addEventListener("DOMContentLoaded",function(){var p=document.querySelector("[data-sai-picture]");if(!p)return;var a=p.querySelector("source"),m=p.querySelector("img");if(a)a.srcset=a.getAttribute("data-light");if(m)m.src=m.getAttribute("data-light");});})();</script>
+  <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blank Radio | Live Game OST Radio</title>
   <meta name="description" content="Blank Radio: a live Discman radio playing open-licensed video game soundtracks on three disc stations, with Saisei DJ drops.">
   <meta name="author" content="Blank">
-  <meta name="theme-color" content="#EEF6F8">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#070D11">
+  <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://blankasone.github.io/radio/">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../assets/favicon-32.png" sizes="32x32">
@@ -24,8 +27,9 @@
   <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/styles.css?v=20261222-8">
+  <link rel="stylesheet" href="../css/styles.css?v=20261222-9">
   <link rel="stylesheet" href="css/radio.css?v=20261222-6">
+  <link rel="stylesheet" href="../css/theme.css?v=20261222-2">
 </head>
 <body class="radio-page">
   <a class="skip" href="#radio">Skip to the radio</a>
@@ -35,10 +39,15 @@
       <a class="brand" href="../">
         <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, Hall of Feats</span>
       </a>
-      <nav class="site-nav" aria-label="Page">
-        <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
-        <a href="./" aria-current="page">Radio</a>
-      </nav>
+      <div class="bar-end">
+        <nav class="site-nav" aria-label="Page">
+          <a href="../"><span aria-hidden="true">←&nbsp;</span>Hall<span class="nav-rest"> of Feats</span></a>
+          <a href="./" aria-current="page">Radio</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Frost light mode" title="Switch to Frost light mode">
+          <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -104,7 +113,7 @@
           <p class="stations-title" id="stations-title">Select disc</p>
           <div class="station-list" role="radiogroup" aria-labelledby="stations-title" id="station-list"></div>
           <figure class="radio-sai">
-            <img src="../assets/sai-lowpoly.webp" width="502" height="900" alt="Saisei, low-poly PS1 style, standing beside the radio." loading="lazy" decoding="async">
+            <picture data-sai-picture><source data-night="../assets/sai-lowpoly-white.webp" data-light="../assets/sai-lowpoly.webp" srcset="../assets/sai-lowpoly-white.webp"><img src="../assets/sai-lowpoly-white.webp" data-night="../assets/sai-lowpoly-white.webp" data-light="../assets/sai-lowpoly.webp" width="502" height="900" alt="Saisei, low-poly PS1 style, standing beside the radio." loading="lazy" decoding="async"></picture>
             <figcaption><span lang="ja" translate="no">再生</span> DJ SAISEI · P2</figcaption>
           </figure>
         </aside>
@@ -125,5 +134,6 @@
 
   <script src="data/stations.js?v=20261222-2"></script>
   <script src="js/radio.js?v=20261222-3"></script>
+  <script src="../js/theme.js?v=20261222-2"></script>
 </body>
 </html>

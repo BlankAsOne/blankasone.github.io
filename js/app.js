@@ -236,6 +236,19 @@
     slot._resetTilt = reset;
   }
 
+  /* Night mode shows all-white Saisei: same pose files from assets/poses-white/. */
+  function nightSai() {
+    return document.documentElement.getAttribute("data-theme") !== "light";
+  }
+
+  function themedSai(url) {
+    if (!url || !nightSai()) return url;
+    if (url.indexOf("assets/poses-white/") === 0) return url;
+    if (url.indexOf("assets/poses/") === 0) return "assets/poses-white/" + url.slice("assets/poses/".length);
+    if (url === "assets/sai-lowpoly.webp") return "assets/sai-lowpoly-white.webp";
+    return url;
+  }
+
   /* ---------- Poses ---------- */
   var poses = { list: [], ready: false, current: -1, layers: [], token: 0 };
   var poseStack;
@@ -279,7 +292,7 @@
     if (!poseStack || !poses.list.length) return;
     index = ((index % poses.list.length) + poses.list.length) % poses.list.length;
     if (index === poses.current) return;
-    var url = poses.list[index];
+    var url = themedSai(poses.list[index]);
     var token = ++poses.token;
     var next = poses.layers[(poses.layers.indexOf(poses.layers.filter(function (l) { return l.classList.contains("is-on"); })[0]) + 1) % 2];
     var swap = function () {
@@ -299,7 +312,8 @@
 
   function preloadPoses() {
     var run = function () {
-      poses.list.forEach(function (url) {
+      poses.list.forEach(function (raw) {
+        var url = themedSai(raw);
         var im = new Image();
         im.decoding = "async";
         im.src = url;
@@ -501,7 +515,7 @@
       else finish(true);
     };
     img.onerror = function () { finish(false); };
-    img.src = spec.url;
+    img.src = themedSai(spec.url);
   }
 
   function setupIdleCanvas() {
@@ -1404,4 +1418,30 @@
   } else {
     init();
   }
+  /* Theme switch: reload the current pose and its idle loop in the matching look. */
+  (function () {
+    var last = nightSai();
+    new MutationObserver(function () {
+      var now = nightSai();
+      if (now === last) return;
+      last = now;
+      if (!poseStack || poses.current < 0) return;
+      var cur = poses.current;
+      var on = poses.layers.filter(function (l) { return l.classList.contains("is-on"); })[0];
+      var url = themedSai(poses.list[cur]);
+      stopIdle();
+      if (!on) return;
+      var token = ++poses.token;
+      var im = new Image();
+      var done = function () {
+        if (token !== poses.token) return;
+        on.src = url;
+        onPoseShown(cur);
+      };
+      im.onload = function () { if (im.decode) im.decode().then(done, done); else done(); };
+      im.onerror = done;
+      im.src = url;
+      preloadPoses();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
 }());

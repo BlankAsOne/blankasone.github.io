@@ -618,7 +618,7 @@
 }
 
 
-/* ---------- Unified Minimalist Radio Stage + Beat-Synced Dancing Sei / Sai ---------- */
+/* ---------- Unified Minimalist Radio Stage + Beat-Synced Frame-by-Frame Sei / Sai ---------- */
 .deck-stage-unified {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -639,7 +639,7 @@
   justify-items: center;
   align-content: center;
   gap: 0.65rem;
-  padding: clamp(1.1rem, 2.6vw, 1.8rem) 1rem 1.2rem;
+  padding: clamp(1.1rem, 2.6vw, 1.7rem) 1rem 1.25rem;
   border-radius: 26px;
   border: 1px solid rgba(174, 185, 192, 0.24);
   background:
@@ -660,16 +660,16 @@ html[data-theme="light"] .radio-dance-stage {
 .sai-dancer-wrap {
   position: relative;
   display: grid;
-  place-items: center;
-  width: min(260px, 68vw);
-  min-height: 290px;
+  place-items: end center;
+  width: min(276px, 72vw);
+  aspect-ratio: 3 / 4;
 }
 
 .sai-dance-ring {
   position: absolute;
-  bottom: 10px;
-  width: 78%;
-  height: 36px;
+  bottom: 8px;
+  width: 76%;
+  height: 34px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(47, 211, 211, 0.45) 0%, rgba(47, 211, 211, 0.12) 48%, transparent 75%);
   border: 1px solid rgba(47, 211, 211, 0.38);
@@ -687,27 +687,30 @@ html[data-theme="light"] .sai-dance-ring {
   position: relative;
   z-index: 2;
   display: block;
-  transform-origin: 50% 92%;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 96%;
   will-change: transform;
 }
 
 .sai-dancer img {
   display: block;
-  width: min(230px, 60vw);
-  height: auto;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.44));
   user-select: none;
   -webkit-user-drag: none;
 }
 
 html[data-theme="light"] .sai-dancer img {
-  filter: drop-shadow(0 12px 16px rgba(10, 20, 24, 0.2));
+  filter: drop-shadow(0 10px 14px rgba(10, 20, 24, 0.22));
 }
 
 .radio-dance-meta {
   display: grid;
   justify-items: center;
-  gap: 0.32rem;
+  gap: 0.42rem;
   z-index: 2;
 }
 
@@ -740,6 +743,63 @@ html[data-theme="light"] .sai-dance-badge {
   color: #0b3b3d;
 }
 
+.char-swap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  margin-top: 0.12rem;
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(174, 185, 192, 0.34);
+  background: linear-gradient(180deg, rgba(30, 50, 62, 0.86), rgba(14, 26, 33, 0.92));
+  color: #e6f4f6;
+  font-family: var(--display);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -8px rgba(0, 0, 0, 0.75);
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.char-swap-btn:hover {
+  border-color: rgba(47, 211, 211, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 14px rgba(47, 211, 211, 0.28);
+  transform: translateY(-1px);
+}
+
+.char-swap-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.char-swap-btn:focus-visible {
+  outline: 2px solid #2fd3d3;
+  outline-offset: 2px;
+}
+
+.char-swap-ico {
+  color: #2fd3d3;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+html[data-theme="light"] .char-swap-btn {
+  border-color: rgba(15, 111, 114, 0.32);
+  background: linear-gradient(180deg, #ffffff, #e2eff3);
+  color: #0b2c30;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px -10px rgba(10, 20, 24, 0.32);
+}
+
+html[data-theme="light"] .char-swap-btn:hover {
+  border-color: rgba(15, 111, 114, 0.68);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 14px rgba(31, 163, 163, 0.24);
+}
+
+html[data-theme="light"] .char-swap-ico {
+  color: #0f6f72;
+}
+
 .radio-stream-meta {
   margin: 0.75rem 0 0;
   text-align: center;
@@ -756,12 +816,9 @@ html[data-theme="light"] .sai-dance-badge {
     gap: 1.1rem;
   }
   .radio-dance-stage {
-    padding: 1rem 0.8rem 1rem;
+    padding: 0.95rem 0.8rem 1.05rem;
   }
   .sai-dancer-wrap {
-    min-height: 220px;
-  }
-  .sai-dancer img {
-    width: min(176px, 46vw);
+    width: min(216px, 56vw);
   }
 }

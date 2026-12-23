@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Theme: Night by default (Sei 生); Frost only if the visitor chose it (Sai 再). -->
-  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="light")document.addEventListener("DOMContentLoaded",function(){var p=document.querySelector("[data-sai-picture]");if(!p)return;var a=p.querySelector("source"),m=p.querySelector("img");if(a)a.srcset=a.getAttribute("data-light");if(m)m.src=m.getAttribute("data-light");});})();</script>
+  <!-- Theme: Night by default (Sei 生); Frost only if the visitor chose it (Sai 再). Character can also be swapped independently. -->
+  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);var c=t==="light"?"sai":"sei";try{var sc=localStorage.getItem("blank-character");if(sc==="sei"||sc==="sai")c=sc;}catch(e){}document.documentElement.dataset.character=c;})();</script>
   <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blank Radio | Live Game OST Radio</title>
@@ -28,9 +28,9 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=20261222-10">
-  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
+  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-8">
   <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
-  <link rel="stylesheet" href="/css/theme.css?v=20261222-3">
+  <link rel="stylesheet" href="/css/theme.css?v=20261222-5">
 </head>
 <body class="radio-page radio-full-view">
   <div id="pjax-root">
@@ -56,7 +56,7 @@
   <main id="radio" class="radio-main">
     <div class="wrap radio-wrap">
       <div class="radio-intro">
-        <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-name>Sei</span> on the deck</p>
+        <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no" data-radio-char-kanji>生</span> <span data-radio-char-name>Sei</span> on the deck</p>
         <h1 class="radio-title"><span class="chrome-text">BLANK RADIO</span></h1>
         <p class="radio-lede">One unified live stream of full-length video game soundtracks in true no-repeat random order. Keep the music rolling as you browse the Hall of Feats.</p>
       </div>
@@ -116,16 +116,17 @@
         <aside class="radio-dance-stage" aria-label="Live beat-synced DJ">
           <div class="sai-dancer-wrap">
             <div class="sai-dance-ring" id="sai-dance-ring" aria-hidden="true"></div>
-            <div class="sai-dancer" id="sai-dancer">
-              <picture data-sai-picture>
-                <source data-night="/assets/sai-lowpoly-white.webp" data-light="/assets/sai-lowpoly.webp" srcset="/assets/sai-lowpoly-white.webp">
-                <img src="/assets/sai-lowpoly-white.webp" data-night="/assets/sai-lowpoly-white.webp" data-light="/assets/sai-lowpoly.webp" data-alt-night="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." data-alt-light="Sai, black-and-teal low-poly PS1 style, dancing to the beat beside Blank Radio." width="502" height="900" alt="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." decoding="async">
-              </picture>
+            <div class="sai-dancer" id="sai-dancer" data-character="sei">
+              <img id="sai-dancer-img" src="/radio/img/dance/sei-02.webp" width="420" height="560" alt="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." decoding="async">
             </div>
           </div>
           <div class="radio-dance-meta">
-            <p class="radio-dance-caption"><span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-dj>DJ SEI · P2</span></p>
+            <p class="radio-dance-caption"><span lang="ja" translate="no" data-radio-char-kanji>生</span> <span data-radio-char-dj>DJ SEI · P2</span></p>
             <span class="sai-dance-badge" id="sai-dance-badge">IDLE · CHILL</span>
+            <button type="button" class="char-swap-btn" id="btn-char-swap" data-char-swap aria-label="Swap dancer to Sai">
+              <span class="char-swap-ico" aria-hidden="true">⇄</span>
+              <span class="char-swap-label" id="char-swap-label">SWAP TO SAI</span>
+            </button>
           </div>
         </aside>
       </div>
@@ -145,9 +146,9 @@
   <audio id="blank-radio-audio" crossorigin="anonymous" preload="auto" playsinline></audio>
   <script src="/data/feats.js?v=20261222-4"></script>
   <script src="/radio/data/stations.js?v=20261222-3"></script>
-  <script src="/js/theme.js?v=20261222-3"></script>
+  <script src="/js/theme.js?v=20261222-5"></script>
   <script src="/js/app.js?v=20261222-8"></script>
-  <script src="/radio/js/radio.js?v=20261222-4"></script>
+  <script src="/radio/js/radio.js?v=20261222-5"></script>
   <script src="/radio/js/credits.js?v=20261222-2"></script>
   <script src="/js/radio-core.js?v=20261222-1"></script>
 </body>

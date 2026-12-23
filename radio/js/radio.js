@@ -1,10 +1,18 @@
-/* Blank Radio full page controller + beat-synced, song-specific dancing Sei (Dark) / Sai (Light). */
+/* Blank Radio full page controller + beat-locked frame-by-frame PS1 dance choreography for Sei (chill/angelic) & Sai (fiery/energetic). */
 (function () {
   "use strict";
+
+  var CHAR_KEY = "blank-character";
+  var FRAME_COUNT = 8;
+  var FRAME_BASE = "/radio/img/dance/";
 
   var unsub = null;
   var rafId = 0;
   var mounted = false;
+  var preloaded = { sei: false, sai: false };
+  var themeObserver = null;
+  var onCharEvent = null;
+  var onStorageEvent = null;
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "00:00";
@@ -13,12 +21,71 @@
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function frameUrl(charName, frameNum) {
+    var n = frameNum < 10 ? "0" + frameNum : String(frameNum);
+    return FRAME_BASE + charName + "-" + n + ".webp";
+  }
+
+  function preloadTwin(charName) {
+    if (preloaded[charName]) return;
+    preloaded[charName] = true;
+    for (var i = 1; i <= FRAME_COUNT; i++) {
+      var img = new Image();
+      img.decoding = "async";
+      img.src = frameUrl(charName, i);
+    }
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function savedCharacter() {
+    try {
+      var v = localStorage.getItem(CHAR_KEY);
+      if (v === "sei" || v === "sai") return v;
+    } catch (e) {}
+    return null;
+  }
+
+  function resolveCharacter() {
+    var ds = document.documentElement.dataset.character;
+    if (ds === "sei" || ds === "sai") return ds;
+    var sv = savedCharacter();
+    if (sv) return sv;
+    return currentTheme() === "light" ? "sai" : "sei";
+  }
+
   var STYLE_LABELS = {
     hype: "HYPE BOUNCE",
     bounce: "ARCADE BOUNCE",
     groove: "CYBER GROOVE",
     sway: "MELODIC SWAY",
     chill: "CHILL VIBE"
+  };
+
+  // Distinct personality choreography sequences per twin & song danceStyle!
+  // Sai (black/teal): fiery, punchy, upbeat, feisty (01-04 Hype/Bounce, 05-08 Groove/Step)
+  // Sei (snow-white): cool, chill, cutsey, dreamy angelic (01-04 Sway/Chill, 05-08 Cutsey/Vibe)
+  var CHOREO = {
+    sai: {
+      idle: 5,
+      hype:   { mult: 2.0, seq: [1, 2, 3, 2, 4, 2, 7, 3] },
+      bounce: { mult: 1.0, seq: [1, 2, 3, 4, 5, 6, 7, 8] },
+      groove: { mult: 1.0, seq: [5, 6, 7, 8, 5, 2, 7, 4] },
+      sway:   { mult: 0.5, seq: [5, 6, 5, 8, 7, 6, 5, 8] },
+      chill:  { mult: 0.5, seq: [5, 6, 7, 8] },
+      tag:    { rate: 3.2, seq: [4, 1, 7, 3] }
+    },
+    sei: {
+      idle: 2,
+      hype:   { mult: 1.0, seq: [5, 6, 7, 8, 1, 6, 3, 8] },
+      bounce: { mult: 1.0, seq: [5, 6, 7, 6, 3, 2, 8, 4] },
+      groove: { mult: 1.0, seq: [1, 2, 3, 4, 5, 6, 7, 8] },
+      sway:   { mult: 0.5, seq: [1, 2, 3, 4, 1, 6, 3, 4] },
+      chill:  { mult: 0.5, seq: [1, 2, 4, 3, 2, 4] },
+      tag:    { rate: 2.2, seq: [2, 3, 5, 8] }
+    }
   };
 
   function mount() {
@@ -31,12 +98,15 @@
     var btnTune = document.getElementById("btn-tune");
     var btnTuneLabel = document.getElementById("btn-tune-label");
     var btnShuffle = document.getElementById("btn-shuffle");
+    var btnCharSwap = document.getElementById("btn-char-swap");
+    var charSwapLabel = document.getElementById("char-swap-label");
     var volume = document.getElementById("volume");
     var volumeValue = document.getElementById("volume-value");
     var statusText = document.getElementById("status-text");
     var eq = document.getElementById("eq");
     var eqBars = eq ? Array.prototype.slice.call(eq.children) : [];
     var dancer = document.getElementById("sai-dancer");
+    var dancerImg = document.getElementById("sai-dancer-img");
     var danceRing = document.getElementById("sai-dance-ring");
     var danceBadge = document.getElementById("sai-dance-badge");
     var trackCountEl = document.getElementById("radio-track-count");
@@ -52,6 +122,119 @@
       bar: document.getElementById("lcd-progress-bar")
     };
 
+    var activeChar = resolveCharacter();
+    var currentFrameSrc = "";
+    var lastSnap = null;
+
+    // Preload active character frames right away, and the other twin right after
+    preloadTwin(activeChar);
+    window.setTimeout(function () {
+      preloadTwin(activeChar === "sei" ? "sai" : "sei");
+    }, 150);
+
+    function setFrame(charName, frameNum) {
+      if (!dancerImg) return;
+      var src = frameUrl(charName, frameNum);
+      if (src !== currentFrameSrc) {
+        currentFrameSrc = src;
+        dancerImg.src = src;
+      }
+    }
+
+    function syncCharacterUI(charName) {
+      var isSai = charName === "sai";
+      document.documentElement.dataset.character = charName;
+      if (dancer) dancer.setAttribute("data-character", charName);
+      if (dancerImg) {
+        dancerImg.alt = isSai
+          ? "Sai, black-and-teal low-poly PS1 style, dancing to the beat beside Blank Radio."
+          : "Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio.";
+      }
+
+      var kanjiEls = document.querySelectorAll("[data-radio-char-kanji]");
+      for (var i = 0; i < kanjiEls.length; i++) kanjiEls[i].textContent = isSai ? "再" : "生";
+
+      var nameEls = document.querySelectorAll("[data-radio-char-name]");
+      for (var j = 0; j < nameEls.length; j++) nameEls[j].textContent = isSai ? "Sai" : "Sei";
+
+      var djEls = document.querySelectorAll("[data-radio-char-dj]");
+      for (var k = 0; k < djEls.length; k++) djEls[k].textContent = isSai ? "DJ SAI · P2" : "DJ SEI · P2";
+
+      if (charSwapLabel) {
+        charSwapLabel.textContent = isSai ? "SWAP TO SEI" : "SWAP TO SAI";
+      }
+      if (btnCharSwap) {
+        btnCharSwap.setAttribute("aria-label", isSai ? "Swap dancer to Sei" : "Swap dancer to Sai");
+      }
+      if (lastSnap && lastSnap.kind === "tag" && lcd.game) {
+        lcd.game.textContent = isSai ? "DJ SAI · P2" : "DJ SEI · P2";
+      }
+    }
+
+    function applyCharacter(charName, persist, broadcast) {
+      if (charName !== "sei" && charName !== "sai") return;
+      activeChar = charName;
+      preloadTwin(charName);
+      if (persist) {
+        try { localStorage.setItem(CHAR_KEY, charName); } catch (e) {}
+      }
+      syncCharacterUI(charName);
+      // Immediately update pose to new twin so swap feels instant even while paused
+      var idleFrame = CHOREO[activeChar].idle;
+      setFrame(activeChar, idleFrame);
+      if (broadcast) {
+        window.dispatchEvent(new CustomEvent("blank:characterchange", { detail: { character: charName } }));
+      }
+    }
+
+    applyCharacter(activeChar, false, false);
+
+    if (btnCharSwap) {
+      if (window.BLANK_THEME && window.BLANK_THEME.rebind) {
+        window.BLANK_THEME.rebind();
+      }
+      if (!btnCharSwap.__blankCharBound) {
+        btnCharSwap.__blankCharBound = true;
+        btnCharSwap.addEventListener("click", function () {
+          if (window.BlankCharacter && window.BlankCharacter.toggle) {
+            window.BlankCharacter.toggle();
+          } else {
+            applyCharacter(activeChar === "sei" ? "sai" : "sei", true, true);
+          }
+        });
+      }
+    }
+
+    onCharEvent = function (e) {
+      var next = e && e.detail && e.detail.character;
+      if ((next === "sei" || next === "sai") && next !== activeChar) {
+        applyCharacter(next, false, false);
+      }
+    };
+    window.addEventListener("blank:characterchange", onCharEvent);
+
+    onStorageEvent = function (e) {
+      if (e.key === CHAR_KEY && (e.newValue === "sei" || e.newValue === "sai") && e.newValue !== activeChar) {
+        applyCharacter(e.newValue, false, false);
+      }
+    };
+    window.addEventListener("storage", onStorageEvent);
+
+    // If user hasn't manually pinned a character, follow Night/Frost toggle automatically;
+    // if they HAVE pinned one, keep their chosen twin regardless of Night/Frost toggle!
+    if (typeof MutationObserver !== "undefined") {
+      themeObserver = new MutationObserver(function () {
+        var pinned = savedCharacter();
+        if (!pinned) {
+          var fallback = currentTheme() === "light" ? "sai" : "sei";
+          if (fallback !== activeChar) applyCharacter(fallback, false, false);
+        } else {
+          syncCharacterUI(activeChar);
+        }
+      });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+
     if (trackCountEl) {
       trackCountEl.textContent = core.tracks.length + " FULL-LENGTH GAME OST TRACKS · NO-REPEAT SHUFFLE";
     }
@@ -61,6 +244,7 @@
     volume.addEventListener("input", function () { core.setVolume(Number(volume.value) / 100); });
 
     function renderSnapshot(snap) {
+      lastSnap = snap;
       var on = snap.playing;
       deck.setAttribute("data-state", on ? "on" : "off");
       deck.setAttribute("data-kind", snap.kind === "tag" ? "tag" : "track");
@@ -78,10 +262,9 @@
 
       if (lcd.stream) lcd.stream.textContent = "BLANK RADIO · UNIFIED STREAM";
       if (snap.kind === "tag" && snap.tag) {
-        var isLight = document.documentElement.getAttribute("data-theme") === "light";
         if (lcd.mode) lcd.mode.textContent = "DJ DROP";
         if (lcd.track) lcd.track.textContent = "Saisei: " + snap.tag.name;
-        if (lcd.game) lcd.game.textContent = isLight ? "DJ SAI · P2" : "DJ SEI · P2";
+        if (lcd.game) lcd.game.textContent = activeChar === "sai" ? "DJ SAI · P2" : "DJ SEI · P2";
         if (lcd.album) lcd.album.textContent = "BLANK RADIO";
         if (lcd.license) lcd.license.textContent = "ORIGINAL TAG";
         if (danceBadge) danceBadge.textContent = "ON MIC · DJ DROP";
@@ -101,8 +284,8 @@
 
     unsub = core.subscribe(renderSnapshot);
 
-    // Smooth interpolated dance transform state
-    var smooth = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, skew: 0, glow: 0.25 };
+    // Subtle micro-motion state (real limb/body motion comes from frame-by-frame sprites!)
+    var smooth = { x: 0, y: 0, glow: 0.24 };
     var smoothBass = 0;
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -113,20 +296,17 @@
       var bs = core.getBeatState();
       var levels = core.getAudioLevels();
 
-      // Update LCD time & progress
       if (lcd.time) lcd.time.textContent = fmt(bs.currentTime) + " / " + fmt(bs.duration);
       if (lcd.bar) {
         var p = bs.duration > 0 ? Math.min(100, (bs.currentTime / bs.duration) * 100) : 0;
         lcd.bar.style.width = p.toFixed(1) + "%";
       }
 
-      // Smooth bass amplitude (fast attack, medium decay)
       var rawBass = levels.bass || 0;
       smoothBass = rawBass > smoothBass
         ? smoothBass + (rawBass - smoothBass) * 0.48
         : smoothBass + (rawBass - smoothBass) * 0.16;
 
-      // Update EQ bars
       if (eqBars.length) {
         for (var i = 0; i < eqBars.length; i++) {
           var h = 16;
@@ -135,7 +315,6 @@
               var bin = Math.min(levels.bars.length - 1, 1 + i * 3);
               h = Math.max(16, Math.min(100, Math.round((levels.bars[bin] / 255) * 95) + 12));
             } else {
-              // Beat-locked fallback if AudioContext hasn't resumed yet
               var wave = 0.5 + 0.5 * Math.sin(bs.beatPhase * Math.PI * 2 + i * 0.65);
               h = Math.round(22 + wave * 68);
             }
@@ -144,111 +323,66 @@
         }
       }
 
-      // Beat-synced, song-specific choreography for Sei/Sai
       if (!dancer) return;
 
-      var tx = 0, ty = 0, rot = 0, sx = 1, sy = 1, skew = 0, glow = 0.22;
+      var choreo = CHOREO[activeChar] || CHOREO.sei;
+      var isSai = activeChar === "sai";
+      var tx = 0, ty = 0, glow = 0.22;
       var idleSec = nowMs * 0.001;
+      var frameNum = choreo.idle;
 
       if (!bs.playing || reducedMotion) {
-        // Chill idle breathing motion
-        var breath = Math.sin(idleSec * 1.65);
-        ty = reducedMotion ? 0 : breath * -2.2;
-        sy = reducedMotion ? 1 : 1 + breath * 0.008;
-        sx = reducedMotion ? 1 : 1 - breath * 0.005;
-        rot = reducedMotion ? 0 : Math.sin(idleSec * 0.85) * 0.6;
-        glow = bs.playing ? (0.35 + smoothBass * 0.45) : (0.18 + 0.06 * (0.5 + 0.5 * breath));
+        frameNum = choreo.idle;
+        var breath = Math.sin(idleSec * 1.55);
+        ty = reducedMotion ? 0 : breath * -1.6;
+        glow = bs.playing ? (0.34 + smoothBass * 0.42) : (0.18 + 0.06 * (0.5 + 0.5 * breath));
       } else if (bs.kind === "tag") {
-        // DJ drop on-mic hype vibe
-        var pulse = Math.pow(Math.sin(idleSec * Math.PI * 4.2), 2);
-        ty = -pulse * 9;
-        rot = Math.sin(idleSec * Math.PI * 2.1) * 3.5;
-        sy = 1 + pulse * 0.025;
-        sx = 1 - pulse * 0.015;
-        glow = 0.55 + pulse * 0.45;
+        var tagSpec = choreo.tag;
+        var tagStep = Math.floor(idleSec * tagSpec.rate);
+        frameNum = tagSpec.seq[((tagStep % tagSpec.seq.length) + tagSpec.seq.length) % tagSpec.seq.length];
+        var pulse = Math.pow(Math.sin(idleSec * Math.PI * (isSai ? 3.8 : 2.4)), 2);
+        ty = -pulse * (isSai ? 4.5 : 2.5);
+        glow = 0.52 + pulse * 0.44;
       } else {
-        // Exact beat-locked dance!
-        // beatPhase: 0.0 = downbeat, 0.5 = upbeat
-        // halfPhase: 2-beat cycle (left/right alternating)
-        // barPhase:  4-beat phrase
+        // Exact beat-locked frame-by-frame choreography!
+        var style = bs.danceStyle || "groove";
+        var spec = choreo[style] || choreo.groove;
+        var beatIdx = Math.floor(bs.beatFloat * spec.mult);
+        var seqLen = spec.seq.length;
+        frameNum = spec.seq[((beatIdx % seqLen) + seqLen) % seqLen];
+
         var bp = bs.beatPhase;
         var hp = bs.halfPhase;
-        var brp = bs.barPhase;
-        var beatHit = Math.exp(-bp * 6.5); // crisp sharp impact right on beat 0.0
-        var beatBounce = Math.abs(Math.sin(bp * Math.PI));
-        var lr2 = Math.sin(hp * Math.PI * 2);
-        var lr4 = Math.sin(brp * Math.PI * 2);
-        // Scale intensity dynamically with live bass so quiet intros stay subtle and drops hit hard!
-        var dyn = 0.55 + Math.min(1, smoothBass * 1.5) * 0.65;
-        var style = bs.danceStyle || "groove";
+        var beatHit = Math.exp(-bp * 7.0);
+        var dyn = 0.65 + Math.min(1, smoothBass * 1.4) * 0.55;
 
-        if (style === "hype") {
-          // Sharp energetic knee-bounce + crisp alternating shoulder snap on every beat
-          ty = -(beatHit * 13 + beatBounce * 5) * dyn;
-          tx = lr2 * 7.5 * dyn;
-          rot = lr2 * 4.8 * dyn + (beatHit * (lr2 >= 0 ? 1.8 : -1.8) * dyn);
-          skew = lr2 * -2.2 * dyn;
-          sy = 1 - beatHit * 0.045 * dyn + beatBounce * 0.03 * dyn;
-          sx = 1 + beatHit * 0.035 * dyn - beatBounce * 0.018 * dyn;
-          glow = 0.4 + beatHit * 0.55 * dyn;
-        } else if (style === "bounce") {
-          // Buoyant arcade hop + playful side-to-side lean
-          var hop = Math.sin(bp * Math.PI);
-          ty = -(hop * 14.5) * dyn;
-          tx = lr2 * 6.5 * dyn;
-          rot = lr2 * 3.6 * dyn;
-          skew = lr2 * -1.4 * dyn;
-          sy = 1 - beatHit * 0.038 * dyn + hop * 0.028 * dyn;
-          sx = 1 + beatHit * 0.028 * dyn - hop * 0.015 * dyn;
-          glow = 0.35 + beatHit * 0.48 * dyn;
-        } else if (style === "groove") {
-          // Smooth figure-8 hip sway + head-nod bob on every beat
-          ty = -(beatHit * 7.5 + Math.sin(hp * Math.PI * 4) * 3.2) * dyn;
-          tx = lr2 * 9.5 * dyn;
-          rot = Math.cos(hp * Math.PI * 2) * 3.4 * dyn;
-          skew = lr2 * -2.6 * dyn;
-          sy = 1 - beatHit * 0.026 * dyn + 0.012 * Math.sin(hp * Math.PI * 4);
-          sx = 1 + beatHit * 0.018 * dyn;
-          glow = 0.32 + beatHit * 0.42 * dyn;
-        } else if (style === "sway") {
-          // Graceful wide 4-beat orchestral pendulum sway + melodic lift
-          ty = -(Math.abs(Math.sin(hp * Math.PI)) * 6.5 + beatHit * 3.0) * dyn;
-          tx = lr4 * 11.5 * dyn;
-          rot = lr4 * 4.2 * dyn;
-          skew = lr4 * -1.5 * dyn;
-          sy = 1 + Math.sin(hp * Math.PI * 2) * 0.016 * dyn;
-          sx = 1 - Math.sin(hp * Math.PI * 2) * 0.01 * dyn;
-          glow = 0.28 + beatHit * 0.32 * dyn;
+        if (isSai) {
+          // Sai: snappy, punchy vertical beat pop
+          var hopAmt = (style === "hype" || style === "bounce") ? 5.2 : 3.4;
+          ty = -(beatHit * hopAmt) * dyn;
+          tx = Math.sin(hp * Math.PI * 2) * 2.2 * dyn;
+          glow = 0.38 + beatHit * 0.52 * dyn;
         } else {
-          // chill: mellow relaxed head-bob + gentle side vibe
-          ty = -(beatHit * 4.5 + Math.sin(hp * Math.PI * 2) * 2.2) * dyn;
-          tx = lr4 * 6.5 * dyn;
-          rot = lr4 * 2.3 * dyn;
-          skew = lr4 * -0.8 * dyn;
-          sy = 1 + Math.sin(bp * Math.PI * 2) * 0.012 * dyn;
-          sx = 1 - Math.sin(bp * Math.PI * 2) * 0.008 * dyn;
-          glow = 0.24 + beatHit * 0.26 * dyn;
+          // Sei: smooth, floaty angelic micro-sway
+          var swayAmt = (style === "sway" || style === "chill") ? 2.4 : 3.0;
+          ty = -(Math.sin(bp * Math.PI) * swayAmt) * dyn;
+          tx = Math.sin(hp * Math.PI * 2) * 3.0 * dyn;
+          glow = 0.30 + beatHit * 0.40 * dyn;
         }
       }
 
-      // Smooth interpolation so pausing/switching songs never snaps abruptly
-      var k = bs.playing ? 0.34 : 0.10;
+      setFrame(activeChar, frameNum);
+
+      var k = bs.playing ? 0.38 : 0.12;
       smooth.x += (tx - smooth.x) * k;
       smooth.y += (ty - smooth.y) * k;
-      smooth.rot += (rot - smooth.rot) * k;
-      smooth.sx += (sx - smooth.sx) * k;
-      smooth.sy += (sy - smooth.sy) * k;
-      smooth.skew += (skew - smooth.skew) * k;
       smooth.glow += (glow - smooth.glow) * 0.25;
 
       dancer.style.transform =
-        "translate3d(" + smooth.x.toFixed(2) + "px," + smooth.y.toFixed(2) + "px,0) " +
-        "rotate(" + smooth.rot.toFixed(2) + "deg) " +
-        "skewX(" + smooth.skew.toFixed(2) + "deg) " +
-        "scale(" + smooth.sx.toFixed(4) + "," + smooth.sy.toFixed(4) + ")";
+        "translate3d(" + smooth.x.toFixed(2) + "px," + smooth.y.toFixed(2) + "px,0)";
 
       if (danceRing) {
-        var rScale = 0.92 + smooth.glow * 0.22;
+        var rScale = 0.92 + smooth.glow * 0.2;
         danceRing.style.opacity = Math.min(1, smooth.glow).toFixed(3);
         danceRing.style.transform = "scale(" + rScale.toFixed(3) + ")";
       }
@@ -266,6 +400,18 @@
     if (unsub) {
       unsub();
       unsub = null;
+    }
+    if (themeObserver) {
+      themeObserver.disconnect();
+      themeObserver = null;
+    }
+    if (onCharEvent) {
+      window.removeEventListener("blank:characterchange", onCharEvent);
+      onCharEvent = null;
+    }
+    if (onStorageEvent) {
+      window.removeEventListener("storage", onStorageEvent);
+      onStorageEvent = null;
     }
   }
 

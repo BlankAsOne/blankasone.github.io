@@ -1,14 +1,17 @@
-/* Blank Radio full page controller + 60-frame beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic). */
+/* Blank Radio full page controller + multi-move beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic).
+   v4: each twin has 3 distinct full-body dance moves + a calm paused idle. The track's stored danceStyle picks the
+   lead move; on 8-folded-beat phrase boundaries the dancer rotates to the next move with a short crossfade. */
 (function () {
   "use strict";
 
   var CHAR_KEY = "blank-character";
-  var SHEET_VER = "20261223-1";
+  var SHEET_VER = "20261223-4";
   var FRAME_W = 300;
   var FRAME_H = 400;
   var SHEET_COLS = 10;
-  var FRAME_COUNT = 60;
   var BASE_URL = "/radio/img/dance/";
+  var PHRASE_BEATS = 8;
+  var BLEND_MS = 340;
 
   var unsub = null;
   var rafId = 0;
@@ -17,10 +20,41 @@
   var onCharEvent = null;
   var onStorageEvent = null;
 
-  var assets = {
-    sei: { sheet: null, poster: null, loading: false },
-    sai: { sheet: null, poster: null, loading: false }
+  // Move sheets: frames packed at native 24fps (idle at 12fps); dur = natural loop length in seconds.
+  var MOVES = {
+    sei: {
+      step:   { frames: 69,  dur: 69 / 24 },
+      sway:   { frames: 84,  dur: 84 / 24 },
+      bounce: { frames: 79,  dur: 79 / 24 },
+      idle:   { frames: 74,  dur: 148 / 24 }
+    },
+    sai: {
+      shuffle:   { frames: 44,  dur: 44 / 24 },
+      steptouch: { frames: 49,  dur: 49 / 24 },
+      bounce:    { frames: 106, dur: 106 / 24 },
+      idle:      { frames: 41,  dur: 81 / 24 }
+    }
   };
+
+  // danceStyle -> rotation order (first entry = lead move for that style)
+  var STYLE_ORDER = {
+    sei: {
+      groove: ["step", "bounce", "sway"],
+      bounce: ["bounce", "step", "sway"],
+      hype:   ["bounce", "step", "sway"],
+      sway:   ["sway", "step", "bounce"],
+      chill:  ["sway", "step", "bounce"]
+    },
+    sai: {
+      groove: ["shuffle", "steptouch", "bounce"],
+      bounce: ["bounce", "shuffle", "steptouch"],
+      hype:   ["shuffle", "bounce", "steptouch"],
+      sway:   ["steptouch", "shuffle", "bounce"],
+      chill:  ["steptouch", "bounce", "shuffle"]
+    }
+  };
+
+  var assets = { sei: { poster: null, moves: {} }, sai: { poster: null, moves: {} } };
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "00:00";
@@ -29,30 +63,56 @@
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  function loadTwinAssets(charName, onReady) {
+  function moveSlot(charName, move) {
     var slot = assets[charName];
-    if (!slot) return;
-    if (!slot.poster) {
-      var p = new Image();
-      p.decoding = "async";
-      p.onload = function () { if (onReady) onReady(charName); };
-      p.src = BASE_URL + charName + "-poster.webp?v=" + SHEET_VER;
-      slot.poster = p;
-    }
-    if (!slot.sheet && !slot.loading) {
-      slot.loading = true;
-      var s = new Image();
-      s.decoding = "async";
-      s.onload = function () {
-        slot.sheet = s;
-        slot.loading = false;
-        if (onReady) onReady(charName);
-      };
-      s.onerror = function () {
-        slot.loading = false;
-      };
-      s.src = BASE_URL + charName + "-sheet.webp?v=" + SHEET_VER;
-    }
+    if (!slot.moves[move]) slot.moves[move] = { img: null, loading: false, failed: false };
+    return slot.moves[move];
+  }
+
+  function loadPoster(charName, onReady) {
+    var slot = assets[charName];
+    if (slot.poster) return;
+    var p = new Image();
+    p.decoding = "async";
+    p.onload = function () { if (onReady) onReady(charName); };
+    p.src = BASE_URL + charName + "-poster.webp?v=" + SHEET_VER;
+    slot.poster = p;
+  }
+
+  function loadMove(charName, move, onReady) {
+    var ms = moveSlot(charName, move);
+    if (ms.img || ms.loading) return;
+    ms.loading = true;
+    var s = new Image();
+    s.decoding = "async";
+    s.onload = function () {
+      ms.loading = false;
+      var done = function () { ms.img = s; if (onReady) onReady(charName, move); };
+      if (s.decode) { s.decode().then(done, done); } else { done(); }
+    };
+    s.onerror = function () { ms.loading = false; ms.failed = true; };
+    s.src = BASE_URL + charName + "-" + move + "-sheet.webp?v=" + SHEET_VER;
+  }
+
+  function moveReady(charName, move) {
+    var ms = assets[charName].moves[move];
+    return !!(ms && ms.img && ms.img.naturalWidth > 0);
+  }
+
+  // Load the paused idle + the style's lead move first, then lazy-load the remaining moves.
+  function loadTwinAssets(charName, style, onReady) {
+    loadPoster(charName, onReady);
+    loadMove(charName, "idle", onReady);
+    var order = orderFor(charName, style);
+    loadMove(charName, order[0], onReady);
+    window.setTimeout(function () {
+      for (var i = 1; i < order.length; i++) loadMove(charName, order[i], onReady);
+    }, 900);
+  }
+
+  function orderFor(charName, style) {
+    var m = STYLE_ORDER[charName] || STYLE_ORDER.sei;
+    return m[style] || m.groove;
   }
 
   function currentTheme() {
@@ -83,10 +143,6 @@
     chill: "CHILL VIBE"
   };
 
-  // Natural dance tempo of each rebuilt 60-frame full-body loop (seconds at 1.0x real time):
-  // Sei: 90 source frames @24fps = 3.75s city-pop two-step; Sai: 67 source frames @24fps = 2.79s stepping hip-hop groove.
-  var NATURAL_LOOP_SEC = { sei: 3.75, sai: 2.79 };
-
   // Fold the track BPM into the natural human groove range (85-130 BPM):
   // fast OSTs play in half-time (e.g. 152.7 -> 76.35, 170 -> 85) instead of making her tweak.
   function foldBpm(bpm) {
@@ -98,14 +154,13 @@
     return b;
   }
 
-  // Folded beats per loop: pick the whole/half beat count whose loop duration sits closest
+  // Folded beats per loop for a move: pick the whole/half beat count whose loop duration sits closest
   // to the clip's natural duration, keeping playback speed within 0.85x-1.15x real time.
-  function beatsPerLoopFor(charName, bpm) {
+  function beatsPerLoopFor(nat, bpm) {
     var folded = foldBpm(bpm);
-    var nat = NATURAL_LOOP_SEC[charName] || NATURAL_LOOP_SEC.sei;
     var ideal = nat * folded / 60;
     var best = null;
-    for (var n = 1; n <= 32; n++) {
+    for (var n = 1; n <= 64; n++) {
       var cand = n / 2;
       var speed = ideal / cand;
       if (speed < 0.85 || speed > 1.15) continue;
@@ -154,54 +209,79 @@
     var activeChar = resolveCharacter();
     var lastDrawnKey = "";
     var lastSnap = null;
+    var currentStyle = "groove";
 
-    function drawFrame(charName, frameIdx, force) {
+    // Choreography state: which move is showing, and the crossfade in progress (if any).
+    var choreo = {
+      key: "",          // char|style|track identity the rotation belongs to
+      move: "idle",
+      phrase: null,
+      from: null,       // { char, move } fading out
+      blendStart: 0
+    };
+
+    function drawOne(charName, move, frameIdx, alpha) {
+      var mv = MOVES[charName][move];
+      var ms = assets[charName].moves[move];
+      var idx = ((Math.floor(frameIdx) % mv.frames) + mv.frames) % mv.frames;
+      var col = idx % SHEET_COLS;
+      var row = Math.floor(idx / SHEET_COLS);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(ms.img, col * FRAME_W, row * FRAME_H, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
+      ctx.globalAlpha = 1;
+      return idx;
+    }
+
+    // layers: [{move, frame}], blend: 0..1 progress of crossfade from choreo.from to layers[0]
+    function drawScene(charName, layers, blend, force) {
       if (!ctx || !canvas) return;
-      var slot = assets[charName];
-      if (!slot) return;
-      var idx = ((frameIdx % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT;
-      var hasSheet = !!(slot.sheet && slot.sheet.complete && slot.sheet.naturalWidth > 0);
-      var key = charName + ":" + (hasSheet ? idx : "poster");
+      var fading = choreo.from && blend < 1;
+      var top = layers[0];
+      var topReady = moveReady(charName, top.move);
+      var key = charName + ":" + (topReady ? top.move + ":" + Math.floor(top.frame) : "poster") +
+        (fading ? "|from:" + choreo.from.char + ":" + choreo.from.move + ":" + Math.floor(choreo.from.frame) + ":" + blend.toFixed(2) : "");
       if (!force && key === lastDrawnKey) return;
 
-      if (hasSheet) {
-        var col = idx % SHEET_COLS;
-        var row = Math.floor(idx / SHEET_COLS);
-        ctx.clearRect(0, 0, FRAME_W, FRAME_H);
-        ctx.drawImage(
-          slot.sheet,
-          col * FRAME_W,
-          row * FRAME_H,
-          FRAME_W,
-          FRAME_H,
-          0,
-          0,
-          FRAME_W,
-          FRAME_H
-        );
-        lastDrawnKey = key;
+      ctx.clearRect(0, 0, FRAME_W, FRAME_H);
+      if (!topReady) {
+        // fall back to any loaded move of this twin, else the poster
+        var alt = null;
+        var names = Object.keys(MOVES[charName]);
+        for (var i = 0; i < names.length; i++) if (moveReady(charName, names[i])) { alt = names[i]; break; }
+        var poster = assets[charName].poster;
+        if (alt) {
+          drawOne(charName, alt, 0, 1);
+        } else if (poster && poster.complete && poster.naturalWidth > 0) {
+          ctx.drawImage(poster, 0, 0, FRAME_W, FRAME_H);
+        }
+        lastDrawnKey = "";
         canvas.dataset.char = charName;
-        canvas.dataset.frame = String(idx);
-      } else if (slot.poster && slot.poster.complete && slot.poster.naturalWidth > 0) {
-        ctx.clearRect(0, 0, FRAME_W, FRAME_H);
-        ctx.drawImage(slot.poster, 0, 0, FRAME_W, FRAME_H);
-        lastDrawnKey = key;
-        canvas.dataset.char = charName;
-        canvas.dataset.frame = "0";
+        canvas.dataset.move = alt || "poster";
+        return;
       }
+
+      var shown = 0;
+      if (fading && moveReady(choreo.from.char, choreo.from.move)) {
+        var e = blend * blend * (3 - 2 * blend); // smoothstep
+        drawOne(choreo.from.char, choreo.from.move, choreo.from.frame, 1 - e);
+        shown = drawOne(charName, top.move, top.frame, e);
+      } else {
+        shown = drawOne(charName, top.move, top.frame, 1);
+      }
+      lastDrawnKey = key;
+      canvas.dataset.char = charName;
+      canvas.dataset.move = top.move;
+      canvas.dataset.frame = String(shown);
     }
 
-    function onAssetReady(charName) {
-      if (mounted && charName === activeChar) {
-        drawFrame(activeChar, 0, true);
-      }
+    function onAssetReady() {
+      if (mounted) lastDrawnKey = "";
     }
 
-    // Preload active character sprite sheet right away, and the other twin right after
-    loadTwinAssets(activeChar, onAssetReady);
-    window.setTimeout(function () {
-      loadTwinAssets(activeChar === "sei" ? "sai" : "sei", onAssetReady);
-    }, 150);
+    function startBlend(fromChar, fromMove, fromFrame, nowMs) {
+      choreo.from = { char: fromChar, move: fromMove, frame: fromFrame };
+      choreo.blendStart = nowMs;
+    }
 
     function syncCharacterUI(charName) {
       var isSai = charName === "sai";
@@ -236,21 +316,31 @@
       }
     }
 
+    var lastShown = { char: activeChar, move: "idle", frame: 0 };
+
     function applyCharacter(charName, persist, broadcast) {
       if (charName !== "sei" && charName !== "sai") return;
+      var changed = charName !== activeChar;
       activeChar = charName;
-      loadTwinAssets(charName, onAssetReady);
+      loadTwinAssets(charName, currentStyle, onAssetReady);
       if (persist) {
         try { localStorage.setItem(CHAR_KEY, charName); } catch (e) {}
       }
       syncCharacterUI(charName);
-      drawFrame(activeChar, 0, true);
+      if (changed && lastShown.char !== charName) {
+        startBlend(lastShown.char, lastShown.move, lastShown.frame, performance.now());
+        choreo.key = "";
+      }
+      lastDrawnKey = "";
       if (broadcast) {
         window.dispatchEvent(new CustomEvent("blank:characterchange", { detail: { character: charName } }));
       }
     }
 
     applyCharacter(activeChar, false, false);
+    window.setTimeout(function () {
+      loadTwinAssets(activeChar === "sei" ? "sai" : "sei", currentStyle, onAssetReady);
+    }, 1800);
 
     if (btnCharSwap) {
       if (window.BLANK_THEME && window.BLANK_THEME.rebind) {
@@ -350,9 +440,22 @@
 
     unsub = core.subscribe(renderSnapshot);
 
-    var smooth = { x: 0, y: 0, glow: 0.24 };
+    var smooth = { glow: 0.24 };
     var smoothBass = 0;
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var wasPlaying = false;
+
+    function idleFrame(charName, sec) {
+      var mv = MOVES[charName].idle;
+      return ((sec / mv.dur) % 1) * mv.frames;
+    }
+
+    function danceFrame(charName, move, foldedBeat, bpm) {
+      var mv = MOVES[charName][move];
+      var bpl = beatsPerLoopFor(mv.dur, bpm);
+      var cycle = ((foldedBeat / bpl) % 1 + 1) % 1;
+      return cycle * mv.frames;
+    }
 
     function tick(nowMs) {
       if (!mounted) return;
@@ -391,56 +494,101 @@
       if (!dancer) return;
 
       var isSai = activeChar === "sai";
-      var tx = 0, ty = 0, glow = 0.22;
+      var glow = 0.22;
       var idleSec = nowMs * 0.001;
-      var frameIdx = 0;
+      var style = (bs.danceStyle && STYLE_ORDER.sei[bs.danceStyle]) ? bs.danceStyle : "groove";
+      if (bs.kind === "tag") style = "groove";
+      if (style !== currentStyle) {
+        currentStyle = style;
+        var ord = orderFor(activeChar, style);
+        for (var q = 0; q < ord.length; q++) loadMove(activeChar, ord[q], onAssetReady);
+      }
+      var order = orderFor(activeChar, style);
+      var trackId = bs.track ? (bs.track.id || bs.track.title) : (bs.kind || "");
+      var move = "idle";
+      var frame = 0;
+      var bpmNow = bs.bpm || 120;
+      var foldedNow = foldBpm(bpmNow);
+      var foldedBeat = bs.beatFloat * (foldedNow / bpmNow);
 
       if (reducedMotion) {
-        frameIdx = 0;
+        move = moveReady(activeChar, "idle") ? "idle" : order[0];
+        frame = 0;
         glow = bs.playing ? (0.34 + smoothBass * 0.42) : 0.2;
       } else if (!bs.playing) {
-        // Gentle living idle sway across the opening frames so she never looks frozen
-        var idleWave = 0.5 - 0.5 * Math.cos(idleSec * 1.15);
-        frameIdx = Math.round(idleWave * 6);
-        ty = -idleWave * 1.5;
-        glow = 0.18 + 0.08 * idleWave;
+        move = "idle";
+        frame = idleFrame(activeChar, idleSec);
+        glow = 0.2;
       } else if (bs.kind === "tag") {
-        frameIdx = Math.floor(idleSec * 12) % FRAME_COUNT;
+        move = order[0];
+        frame = ((idleSec / MOVES[activeChar][move].dur) % 1) * MOVES[activeChar][move].frames;
         var pulse = Math.pow(Math.sin(idleSec * Math.PI * (isSai ? 3.2 : 2.2)), 2);
-        ty = -pulse * (isSai ? 3.2 : 1.8);
         glow = 0.5 + pulse * 0.42;
       } else {
-        // Continuous beat-locked playback across all 60 real full-body motion frames!
-        // Folded-beat clock keeps fast tracks in smooth half-time; loop length tracks the clip's natural tempo.
-        var bpmNow = bs.bpm || 120;
-        var foldedNow = foldBpm(bpmNow);
-        var beatsPerLoop = beatsPerLoopFor(activeChar, bpmNow);
-        var foldedBeat = bs.beatFloat * (foldedNow / bpmNow);
-        var cycle = ((foldedBeat / beatsPerLoop) % 1 + 1) % 1;
-        frameIdx = Math.floor(cycle * FRAME_COUNT) % FRAME_COUNT;
+        var key = activeChar + "|" + style + "|" + trackId;
+        var phrase = Math.floor(foldedBeat / PHRASE_BEATS);
+        if (choreo.key !== key) {
+          // new track / style / twin: start on the style's lead move
+          if (choreo.move !== "idle" && choreo.key && lastShown.move !== "idle" && !(choreo.from && nowMs - choreo.blendStart < BLEND_MS)) {
+            startBlend(lastShown.char, lastShown.move, lastShown.frame, nowMs);
+          }
+          choreo.key = key;
+          choreo.phrase = phrase;
+          choreo.rot = 0;
+          choreo.move = order[0];
+        } else if (phrase !== choreo.phrase) {
+          choreo.phrase = phrase;
+          // advance to the next move in this style's rotation that is already loaded
+          for (var step = 1; step <= order.length; step++) {
+            var cand = order[(choreo.rot + step) % order.length];
+            if (cand !== choreo.move && moveReady(activeChar, cand)) {
+              startBlend(activeChar, choreo.move, danceFrame(activeChar, choreo.move, foldedBeat, bpmNow), nowMs);
+              choreo.rot = (choreo.rot + step) % order.length;
+              choreo.move = cand;
+              break;
+            }
+            if (cand === choreo.move) break;
+          }
+        }
+        if (!moveReady(activeChar, choreo.move)) {
+          // lead not loaded yet: use any loaded dance move, else idle
+          var fb = "idle";
+          for (var s2 = 0; s2 < order.length; s2++) if (moveReady(activeChar, order[s2])) { fb = order[s2]; break; }
+          move = fb;
+        } else {
+          move = choreo.move;
+        }
+        frame = move === "idle" ? idleFrame(activeChar, idleSec) : danceFrame(activeChar, move, foldedBeat, bpmNow);
 
         var bp = bs.beatPhase;
         var beatHit = Math.exp(-bp * 7.0);
         var dyn = 0.6 + Math.min(1, smoothBass * 1.35) * 0.5;
-
-        if (isSai) {
-          ty = -(beatHit * 3.0) * dyn;
-          glow = 0.36 + beatHit * 0.54 * dyn;
-        } else {
-          ty = -(Math.sin(bp * Math.PI) * 1.8) * dyn;
-          glow = 0.28 + beatHit * 0.42 * dyn;
-        }
+        glow = (isSai ? 0.36 : 0.28) + beatHit * (isSai ? 0.54 : 0.42) * dyn;
       }
 
-      drawFrame(activeChar, frameIdx, false);
+      // paused <-> playing transitions also crossfade
+      if (!reducedMotion && wasPlaying !== !!bs.playing && lastShown.move !== move) {
+        startBlend(lastShown.char, lastShown.move, lastShown.frame, nowMs);
+      }
+      wasPlaying = !!bs.playing;
+      if (!bs.playing || reducedMotion || bs.kind === "tag") {
+        if (choreo.move !== "idle" && !bs.playing) { choreo.key = ""; }
+      }
 
-      var k = bs.playing ? 0.35 : 0.12;
-      smooth.x += (tx - smooth.x) * k;
-      smooth.y += (ty - smooth.y) * k;
+      var blend = choreo.from ? (nowMs - choreo.blendStart) / BLEND_MS : 1;
+      if (choreo.from && blend >= 1) choreo.from = null;
+      // advance the fading-out layer in time too
+      if (choreo.from) {
+        var fc = choreo.from;
+        if (fc.move === "idle") fc.frame = idleFrame(fc.char, idleSec);
+        else if (bs.playing && bs.kind !== "tag") fc.frame = danceFrame(fc.char, fc.move, foldedBeat, bpmNow);
+        else fc.frame = ((idleSec / MOVES[fc.char][fc.move].dur) % 1) * MOVES[fc.char][fc.move].frames;
+      }
+
+      drawScene(activeChar, [{ move: move, frame: frame }], blend, false);
+      lastShown = { char: activeChar, move: move, frame: frame };
+
       smooth.glow += (glow - smooth.glow) * 0.24;
-
-      dancer.style.transform =
-        "translate3d(" + smooth.x.toFixed(2) + "px," + smooth.y.toFixed(2) + "px,0)";
 
       if (danceRing) {
         var rScale = 0.92 + smooth.glow * 0.2;

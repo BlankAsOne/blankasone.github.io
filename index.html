@@ -2,19 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Theme: Night by default (no white flash); Frost only if the visitor chose it. -->
-  <script>(function(){var t="dark";try{if(localStorage.getItem("blank-theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-theme",t);if(t==="light")document.addEventListener("DOMContentLoaded",function(){var p=document.querySelector("[data-hero-picture]");if(!p)return;var a=p.querySelector("source"),m=p.querySelector("img");if(a)a.srcset=a.getAttribute("data-light");if(m){m.srcset=m.getAttribute("data-light-srcset");m.src=m.getAttribute("data-light");}});})();</script>
-  <style>html{background:#070D11;color-scheme:dark}html[data-theme="light"]{background:#EEF6F8;color-scheme:light}</style>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blank | Hall of Feats</title>
   <meta name="description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
   <meta name="author" content="Blank">
-  <meta name="theme-color" content="#070D11">
+  <meta name="theme-color" content="#0B0A10">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://blankasone.github.io/">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Blank">
@@ -26,140 +23,125 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Virelai holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
+  <meta property="og:image:alt" content="Blank badge: a crowned profile inside a purple ring, with a gold ribbon.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@BlankAsOne">
   <meta name="twitter:title" content="Blank | Hall of Feats">
   <meta name="twitter:description" content="100% or #1. Blank's Hall of Feats: verified gaming feats for the duo Blank.">
   <meta name="twitter:image" content="https://blankasone.github.io/assets/og.jpg">
-  <meta name="twitter:image:alt" content="Virelai holding a silver disc beside the chrome BLANK lettering, on a pale icy background.">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/michroma.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=20261222-6">
-  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
-  <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
-  <link rel="stylesheet" href="/css/theme.css?v=20261222-5">
-  <link rel="stylesheet" href="/css/dragon-court.css?v=20261223-3">
+  <meta name="twitter:image:alt" content="Blank badge: a crowned profile inside a purple ring, with a gold ribbon.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/badge.jpg">
 </head>
 <body>
-  <div id="pjax-root">
   <a class="skip" href="#hall">Skip to the Hall of Feats</a>
+
+  <div class="atmosphere" aria-hidden="true">
+    <div class="hex"></div>
+    <svg class="hex-marks" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#E7C56A" stroke-width="1.25">
+        <polygon points="150,70 280,145 280,295 150,370 20,295 20,145"></polygon>
+        <polygon points="1040,90 1160,160 1160,300 1040,370 920,300 920,160"></polygon>
+      </g>
+      <g fill="none" stroke="#7B3FE4" stroke-width="1.25">
+        <polygon points="990,500 1090,558 1090,674 990,732 890,674 890,558"></polygon>
+      </g>
+    </svg>
+    <img class="watermark" src="assets/watermark.jpg" alt="" width="765" height="900" decoding="async">
+  </div>
 
   <header class="site-header" id="top">
     <div class="wrap bar">
       <a class="brand" href="#top">
-        <span class="mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="brand-word" aria-hidden="true">Blank</span><span class="vh">Blank, back to top</span>
+        <svg class="crown" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-gem" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9dffe4"></stop>
+              <stop offset="1" stop-color="#ff9ad4"></stop>
+            </linearGradient>
+          </defs>
+          <path fill="currentColor" d="M5 23.5 L7.2 12.5 L12.2 17.2 L16 7 L19.8 17.2 L24.8 12.5 L27 23.5 Z"></path>
+          <path fill="currentColor" d="M5 23.5 H27 V26.2 H5 Z"></path>
+          <circle cx="7.2" cy="11.2" r="1.35" fill="#3ecf8e"></circle>
+          <circle cx="24.8" cy="11.2" r="1.35" fill="#4c8dff"></circle>
+          <circle cx="16" cy="6.2" r="1.55" fill="url(#nav-gem)"></circle>
+        </svg>
+        <span class="brand-mark" lang="ja" translate="no" aria-hidden="true">「　」</span><span class="visually-hidden">Blank</span>
       </a>
-      <div class="bar-end">
-        <nav class="site-nav" aria-label="Page">
-          <a href="#hall">Hall<span class="nav-rest"> of Feats</span></a>
-          <a href="#find">Find<span class="nav-rest"> Blank</span></a>
-          <a href="/radio/">Radio</a>
-        </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Sai (Frost light mode)" title="Switch to Sai (Frost light mode)">
-          <span class="theme-toggle-ico" aria-hidden="true"></span><span class="theme-toggle-text" aria-hidden="true"></span>
-        </button>
-      </div>
+      <nav class="site-nav" aria-label="Page">
+        <a href="#hall">Hall<span class="nav-rest">of Feats</span></a>
+        <a href="#find">Find<span class="nav-rest">Blank</span></a>
+              </nav>
     </div>
   </header>
 
   <main id="content">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
+    <div class="wrap">
+      <section class="hero-grid" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <span class="dc-crown" aria-hidden="true"></span>
+          <span class="hud hud-tl" aria-hidden="true"></span>
+          <span class="hud hud-tr" aria-hidden="true"></span>
+          <span class="hud hud-bl" aria-hidden="true"></span>
+          <span class="hud hud-br" aria-hidden="true"></span>
           <p class="seal" translate="no">
             <span class="mark" lang="ja">「　」</span>
             <span class="seal-word">Blank</span>
           </p>
+          <div class="avatar-wrap">
+            <img class="avatar" src="assets/badge.jpg" width="956" height="956" alt="Blank badge: a crowned profile inside a purple ring, with a gold ribbon." fetchpriority="high" decoding="async">
+          </div>
           <h1 id="hero-title" class="visually-hidden" translate="no">Blank</h1>
-          <p class="duo">Never one without the other.</p>
-          <dl class="hero-lines">
-            <div class="hero-line">
-              <dt>Goal</dt>
-              <dd>100% or #1 in every game we play.</dd>
-            </div>
-          </dl>
-          <p class="hero-rule">A feat enters the Hall only after it is finished, with proof.</p>
-          <a class="hero-cta" href="#hall"><span class="tri" aria-hidden="true"></span>Select feat</a>
+          <p class="duo">
+            <span>Never one without the other.</span>
+          </p>
+          <p class="motto">
+            <span class="motto-label">Motto</span>
+            <span class="motto-text">Blank never loses.</span>
+          </p>
+          <div class="gem-hint" aria-hidden="true"></div>
+          <p class="goal">Goal: rank 1 and 100% in every game we play.</p>
         </div>
         <figure class="hero-art">
-          <picture data-hero-picture>
-          <source data-night="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w" data-light="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w" srcset="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w">
-          <img src="assets/dragon-court/virelai-shiro-hero.webp" srcset="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w" data-night="assets/dragon-court/virelai-shiro-hero.webp" data-night-srcset="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w" data-light="assets/dragon-court/virelai-shiro-hero.webp" data-light-srcset="assets/dragon-court/virelai-shiro-hero-600.webp 600w, assets/dragon-court/virelai-shiro-hero.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1000" alt="Virelai, the Shiro dragon of the dragon court, with long silver-white hair with pastel rainbow tips, red eyes, a small gold crown, silver-white horns with gold edges and iridescent wings, in a purple sailor dress." fetchpriority="high" decoding="async">
-          </picture>
-          <figcaption class="hero-caption">
-            <span class="hero-caption-id"><span class="hero-caption-who" translate="no">Virelai</span> <span class="hero-caption-sep" aria-hidden="true">·</span> <span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-name>Sei</span></span>
-            <button type="button" class="char-swap char-swap--hero" data-char-swap aria-pressed="false" aria-label="Swap between Sei and Sai" title="Swap between Sei and Sai">
-              <span class="char-swap-opt" data-opt="sei"><span lang="ja" translate="no">生</span> Sei</span>
-              <span class="char-swap-sep" aria-hidden="true">⇄</span>
-              <span class="char-swap-opt" data-opt="sai"><span lang="ja" translate="no">再</span> Sai</span>
-            </button>
-          </figcaption>
+          <img src="assets/portrait-front.jpg" width="758" height="1024" alt="Front view of the Blank mark: a crowned figure with ruby eyes, a white collar, and a gold ribbon." decoding="async">
         </figure>
-      </div>
-    </section>
+      </section>
 
-    <section class="hall" id="hall" aria-labelledby="hall-title">
-      <div class="wrap">
-        <div class="hall-head">
-          <div>
-            <span class="dc-crown dc-crown--left" aria-hidden="true"></span>
-            <p class="kicker">Verified <span class="kicker-sep" aria-hidden="true">/</span> 100% or #1</p>
-            <h2 id="hall-title">Hall of Feats</h2>
-          </div>
-          <p class="count" id="feat-count"></p>
-        </div>
+      <div class="divider" aria-hidden="true">
+        <span></span>
+        <svg viewBox="0 0 32 32">
+          <path fill="currentColor" d="M5 23.5 L7.2 12.5 L12.2 17.2 L16 7 L19.8 17.2 L24.8 12.5 L27 23.5 Z"></path>
+          <path fill="currentColor" d="M5 23.5 H27 V26.2 H5 Z"></path>
+        </svg>
+        <span></span>
+      </div>
+
+      <section class="section" id="hall" aria-labelledby="hall-title">
+        <p class="kicker">Verified</p>
+        <h2 id="hall-title">Hall of Feats</h2>
         <p class="lede">A feat is added only after it is finished, with proof. That means a full clear, or a rank 1 finish.</p>
-
-        <div class="tools">
+        <p class="count" id="feat-count"></p>
+        <div class="library">
           <div class="lib-bar" id="hall-letters" role="group" aria-label="Filter games by first letter"></div>
-          <div class="lib-sort">
-            <label class="lib-sort-label" for="hall-sort">Sort</label>
-            <select id="hall-sort" class="lib-sort-select">
-              <option value="az">A&#8211;Z</option>
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-            </select>
-          </div>
-          <div class="lib-search" id="hall-search" hidden>
-            <label class="vh" for="hall-search-input">Search games by title</label>
-            <input type="search" id="hall-search-input" placeholder="Search titles" autocomplete="off" spellcheck="false">
-          </div>
         </div>
+        <div id="hall-list">
+          <noscript>
+            <p class="empty">JavaScript is required to read the Hall of Feats data file.</p>
+          </noscript>
+        </div>
+      </section>
 
-        <div class="select" id="hall-list">
-          <div class="sai-col">
-            <div class="sai-stage" aria-hidden="true">
-              <div class="sai-stack" id="sai-stack"></div>
-            </div>
-            <button type="button" class="char-swap char-swap--stage" data-char-swap aria-pressed="false" aria-label="Swap between Sei and Sai" title="Swap between Sei and Sai">
-              <span class="char-swap-opt" data-opt="sei"><span lang="ja" translate="no">生</span> Sei</span>
-              <span class="char-swap-sep" aria-hidden="true">⇄</span>
-              <span class="char-swap-opt" data-opt="sai"><span lang="ja" translate="no">再</span> Sai</span>
-            </button>
-          </div>
-          <div class="select-main">
-            <div class="select-head">
-              <p class="select-title" aria-hidden="true">Select feat</p>
-              <p class="select-hint" id="select-hint">Hover or focus a disc to preview it. Click a disc, or press Enter, to open it.</p>
-            </div>
-            <div class="detail" id="hall-detail" aria-live="polite"></div>
-            <div class="detail-mini" id="hall-detail-mini" hidden></div>
-            <div id="hall-grid">
-              <noscript>
-                <p class="empty">JavaScript is required to read the Hall of Feats data file.</p>
-              </noscript>
-            </div>
-          </div>
-          
-        </div>
+      <div class="divider" aria-hidden="true">
+        <span></span>
+        <svg viewBox="0 0 32 32">
+          <path fill="currentColor" d="M5 23.5 L7.2 12.5 L12.2 17.2 L16 7 L19.8 17.2 L24.8 12.5 L27 23.5 Z"></path>
+          <path fill="currentColor" d="M5 23.5 H27 V26.2 H5 Z"></path>
+        </svg>
+        <span></span>
       </div>
-    </section>
-
-    <section class="find" id="find" aria-labelledby="find-title">
-      <div class="wrap">
-        <span class="dc-crown dc-crown--left" aria-hidden="true"></span>
+      <section class="section" id="find" aria-labelledby="find-title">
         <p class="kicker">Profiles</p>
         <h2 id="find-title">Find Blank</h2>
         <p class="lede">Public pages for Blank.</p>
@@ -265,51 +247,46 @@
             </a>
           </li>
         </ul>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
-  <div class="dc-court wrap" aria-hidden="true">
-    <div class="dc-court-pieces">
-      <img class="dc-piece dc-piece--rook" src="/assets/dragon-court/chess-rook.webp" alt="" width="184" height="371" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--knight" src="/assets/dragon-court/chess-knight.webp" alt="" width="182" height="385" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--bishop" src="/assets/dragon-court/chess-bishop.webp" alt="" width="171" height="428" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--queen" src="/assets/dragon-court/chess-queen.webp" alt="" width="183" height="454" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--king" src="/assets/dragon-court/chess-king.webp" alt="" width="194" height="499" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--bishop" src="/assets/dragon-court/chess-bishop.webp" alt="" width="171" height="428" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--knight" src="/assets/dragon-court/chess-knight.webp" alt="" width="182" height="385" loading="lazy" decoding="async">
-      <img class="dc-piece dc-piece--rook" src="/assets/dragon-court/chess-rook.webp" alt="" width="184" height="371" loading="lazy" decoding="async">
-    </div>
-  </div>
-
   <footer class="site-footer">
-    <div class="wrap footer-in">
-      <p class="footer-brand" translate="no"><span class="mark" lang="ja">「　」</span><span class="footer-name">Blank</span></p>
-      <p class="footer-duo">Never one without the other.</p>
+    <div class="wrap">
+      <p class="footer-mark" lang="ja" translate="no">「　」</p>
+      <p class="footer-name">Blank</p>
     </div>
   </footer>
 
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title" aria-describedby="lightbox-caption">
+    <div class="lightbox-head">
+      <div>
+        <p id="lightbox-title" class="lightbox-title"></p>
+        <p id="lightbox-sub" class="lightbox-sub"></p>
+      </div>
+      <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+    </div>
+    <div class="lightbox-scroll" id="lightbox-scroll">
+      <img id="lightbox-img" alt="">
+    </div>
+    <p id="lightbox-caption" class="lightbox-caption" aria-live="polite"></p>
+    <div class="lightbox-bar">
+      <button type="button" id="lightbox-prev">Previous</button>
+      <p id="lightbox-count" class="lightbox-count"></p>
+      <button type="button" id="lightbox-zoom" aria-pressed="false">Actual size</button>
+      <button type="button" id="lightbox-next">Next</button>
+    </div>
+  </dialog>
+
   <dialog id="feat-view" class="feat-view" aria-labelledby="feat-view-title">
     <div class="feat-view-head">
-      <p class="feat-view-kicker"><span class="mark" lang="ja" translate="no">「　」</span> Hall of Feats</p>
-      <button type="button" class="btn-line feat-view-close" id="feat-view-close">Close</button>
+      <p class="feat-view-kicker"><span lang="ja" translate="no">「　」</span> Hall of Feats</p>
+      <button type="button" class="lightbox-close" id="feat-view-close">Close</button>
     </div>
     <div class="feat-view-body" id="feat-view-body"></div>
   </dialog>
 
-  <div class="case-fx" id="case-fx" aria-hidden="true">
-    <div class="case-back"></div>
-    <div class="case-lid"></div>
-  </div>
-
-  </div>
-  <audio id="blank-radio-audio" crossorigin="anonymous" preload="auto" playsinline></audio>
-  <script src="/data/feats.js?v=20261222-6"></script>
-  <script src="/radio/data/stations.js?v=20261222-3"></script>
-  <script src="/js/theme.js?v=20261222-5"></script>
-  <script src="/js/app.js?v=20261222-7"></script>
-  <script src="/radio/js/radio.js?v=20261223-5"></script>
-  <script src="/radio/js/credits.js?v=20261222-2"></script>
-  <script src="/js/radio-core.js?v=20261222-1"></script>
+  <script src="data/feats.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

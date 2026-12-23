@@ -3,7 +3,7 @@
   "use strict";
 
   var CHAR_KEY = "blank-character";
-  var SHEET_VER = "20261222-2";
+  var SHEET_VER = "20261223-1";
   var FRAME_W = 300;
   var FRAME_H = 400;
   var SHEET_COLS = 10;
@@ -84,8 +84,8 @@
   };
 
   // Natural dance tempo of each rebuilt 60-frame full-body loop (seconds at 1.0x real time):
-  // Sei: 90 source frames @24fps = 3.75s city-pop two-step; Sai: 60 source frames @24fps = 2.50s hip-hop groove.
-  var NATURAL_LOOP_SEC = { sei: 3.75, sai: 2.5 };
+  // Sei: 90 source frames @24fps = 3.75s city-pop two-step; Sai: 67 source frames @24fps = 2.79s stepping hip-hop groove.
+  var NATURAL_LOOP_SEC = { sei: 3.75, sai: 2.79 };
 
   // Fold the track BPM into the natural human groove range (85-130 BPM):
   // fast OSTs play in half-time (e.g. 152.7 -> 76.35, 170 -> 85) instead of making her tweak.

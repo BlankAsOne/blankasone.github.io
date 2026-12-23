@@ -28,7 +28,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/michroma.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=20261222-10">
-  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-8">
+  <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-9">
   <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
   <link rel="stylesheet" href="/css/theme.css?v=20261222-5">
 </head>
@@ -57,8 +57,15 @@
     <div class="wrap radio-wrap">
       <div class="radio-intro">
         <p class="kicker">Live <span class="kicker-sep" aria-hidden="true">/</span> Game OST <span class="kicker-sep" aria-hidden="true">/</span> <span lang="ja" translate="no" data-radio-char-kanji>生</span> <span data-radio-char-name>Sei</span> on the deck</p>
-        <h1 class="radio-title"><span class="chrome-text">BLANK RADIO</span></h1>
-        <p class="radio-lede">One unified live stream of full-length video game soundtracks in true no-repeat random order. Keep the music rolling as you browse the Hall of Feats.</p>
+        <div class="radio-intro-row">
+          <h1 class="radio-title"><span class="chrome-text">BLANK RADIO</span></h1>
+          <div class="radio-library-stat" id="radio-library-stat" aria-live="polite">
+            <span class="radio-library-dot" aria-hidden="true"></span>
+            <span class="radio-library-label">LIBRARY</span>
+            <strong class="radio-library-count" id="radio-library-count">21</strong>
+            <span class="radio-library-unit" id="radio-library-unit">SONGS</span>
+          </div>
+        </div>
       </div>
 
       <div class="deck-stage-unified">
@@ -70,11 +77,94 @@
 
           <div class="disc-bay" aria-hidden="true">
             <div class="disc radio-disc" id="disc">
-              <div class="disc-shine"></div>
-              <div class="disc-label">
-                <span class="disc-no" id="disc-no">BLANK</span>
-                <span class="disc-name" id="disc-name">GAME OST</span>
+              <div class="disc-rotor" id="disc-rotor">
+                <svg class="disc-art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <mask id="cd-hole-mask">
+                      <rect width="400" height="400" fill="white"/>
+                      <circle cx="200" cy="200" r="32" fill="black"/>
+                    </mask>
+                    <mask id="cd-print-mask">
+                      <circle cx="200" cy="200" r="196" fill="white"/>
+                      <circle cx="200" cy="200" r="56" fill="black"/>
+                    </mask>
+                    <linearGradient id="cd-metal" x1="15%" y1="10%" x2="85%" y2="90%">
+                      <stop offset="0%" stop-color="#f2f9fb"/>
+                      <stop offset="22%" stop-color="#c3d5dc"/>
+                      <stop offset="44%" stop-color="#f8fcfd"/>
+                      <stop offset="62%" stop-color="#a8c1ca"/>
+                      <stop offset="82%" stop-color="#e3eff3"/>
+                      <stop offset="100%" stop-color="#b8cdd5"/>
+                    </linearGradient>
+                    <linearGradient id="cd-prism" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#2fd3d3" stop-opacity="0.22"/>
+                      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06"/>
+                      <stop offset="55%" stop-color="#9e92e8" stop-opacity="0.18"/>
+                      <stop offset="78%" stop-color="#2fd3d3" stop-opacity="0.16"/>
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+                    </linearGradient>
+                    <linearGradient id="cd-ink" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#0b1f26" stop-opacity="0.92"/>
+                      <stop offset="52%" stop-color="#173842" stop-opacity="0.88"/>
+                      <stop offset="100%" stop-color="#0c262e" stop-opacity="0.95"/>
+                    </linearGradient>
+                    <linearGradient id="cd-teal-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0f6f72" stop-opacity="0.15"/>
+                      <stop offset="30%" stop-color="#1fa3a3" stop-opacity="0.58"/>
+                      <stop offset="70%" stop-color="#1fa3a3" stop-opacity="0.58"/>
+                      <stop offset="100%" stop-color="#0f6f72" stop-opacity="0.15"/>
+                    </linearGradient>
+                    <path id="cd-top-arc" d="M 52,200 A 148,148 0 0,1 348,200"/>
+                    <path id="cd-bot-arc" d="M 348,200 A 148,148 0 0,1 52,200"/>
+                  </defs>
+
+                  <g mask="url(#cd-hole-mask)">
+                    <!-- Full metallic polycarbonate CD surface -->
+                    <circle cx="200" cy="200" r="199" fill="url(#cd-metal)"/>
+                    <circle cx="200" cy="200" r="199" fill="url(#cd-prism)"/>
+
+                    <!-- Subtle CD optical track rings -->
+                    <circle cx="200" cy="200" r="186" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
+                    <circle cx="200" cy="200" r="168" fill="none" stroke="#18343d" stroke-opacity="0.1" stroke-width="0.8"/>
+                    <circle cx="200" cy="200" r="134" fill="none" stroke="#18343d" stroke-opacity="0.08" stroke-width="0.7"/>
+                    <circle cx="200" cy="200" r="96" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.8"/>
+
+                    <!-- Full-bleed edge-to-edge Y2K Blank silkscreen artwork, cleanly punched out by center hub -->
+                    <g mask="url(#cd-print-mask)">
+                      <!-- Geometric diagonal Y2K CD accent bands -->
+                      <rect x="0" y="138" width="400" height="3" fill="url(#cd-teal-bar)"/>
+                      <rect x="0" y="259" width="400" height="3" fill="url(#cd-teal-bar)"/>
+                      <line x1="200" y1="14" x2="200" y2="386" stroke="#0d2931" stroke-opacity="0.11" stroke-width="1"/>
+                      <line x1="14" y1="200" x2="386" y2="200" stroke="#0d2931" stroke-opacity="0.11" stroke-width="1"/>
+
+                      <!-- Oversized Blank main-page display wordmark spanning the full CD width & crossing center hole -->
+                      <text x="200" y="120" text-anchor="middle" fill="#0d3138" fill-opacity="0.82" font-family="'Blank Marks','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif" font-size="60" letter-spacing="8">「　」</text>
+                      <text x="200" y="232" text-anchor="middle" fill="url(#cd-ink)" font-family="'Michroma','Inter',sans-serif" font-style="italic" font-size="88" letter-spacing="2">Blank</text>
+
+                      <!-- Crisp Y2K technical CD rim lettering -->
+                      <text fill="#0d2f36" fill-opacity="0.62" font-family="'Michroma','Inter',sans-serif" font-size="10.5" letter-spacing="4.2">
+                        <textPath href="#cd-top-arc" startOffset="50%" text-anchor="middle">COMPACT DISC · DIGITAL AUDIO</textPath>
+                      </text>
+                      <text fill="#0d2f36" fill-opacity="0.56" font-family="'Michroma','Inter',sans-serif" font-size="9.5" letter-spacing="3.8">
+                        <textPath href="#cd-bot-arc" startOffset="50%" text-anchor="middle">STEREO · PCM 44.1KHZ · P1/P2</textPath>
+                      </text>
+
+                      <!-- Lower Y2K catalog mark -->
+                      <text x="200" y="302" text-anchor="middle" fill="#0f6f72" fill-opacity="0.78" font-family="'Michroma','Inter',sans-serif" font-size="11" letter-spacing="4.5">DISC · 00</text>
+                    </g>
+
+                    <!-- Clear inner polycarbonate clamping ring (authentic CD center hub) -->
+                    <circle cx="200" cy="200" r="56" fill="rgba(235,246,249,0.42)" stroke="rgba(15,40,48,0.22)" stroke-width="1.5"/>
+                    <circle cx="200" cy="200" r="46" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+                    <circle cx="200" cy="200" r="39" fill="none" stroke="rgba(15,40,48,0.16)" stroke-width="1" stroke-dasharray="3 3"/>
+                    <circle cx="200" cy="200" r="33" fill="none" stroke="rgba(15,40,48,0.38)" stroke-width="2"/>
+
+                    <!-- Outer bevel rim -->
+                    <circle cx="200" cy="200" r="198" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2.5"/>
+                  </g>
+                </svg>
               </div>
+              <div class="disc-shine"></div>
               <div class="radio-spindle"></div>
             </div>
             <div class="laser" id="laser"></div>
@@ -117,7 +207,7 @@
           <div class="sai-dancer-wrap">
             <div class="sai-dance-ring" id="sai-dance-ring" aria-hidden="true"></div>
             <div class="sai-dancer" id="sai-dancer" data-character="sei">
-              <img id="sai-dancer-img" src="/radio/img/dance/sei-02.webp" width="420" height="560" alt="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio." decoding="async">
+              <canvas id="sai-dancer-canvas" width="300" height="400" role="img" aria-label="Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio."></canvas>
             </div>
           </div>
           <div class="radio-dance-meta">
@@ -148,7 +238,7 @@
   <script src="/radio/data/stations.js?v=20261222-3"></script>
   <script src="/js/theme.js?v=20261222-5"></script>
   <script src="/js/app.js?v=20261222-8"></script>
-  <script src="/radio/js/radio.js?v=20261222-5"></script>
+  <script src="/radio/js/radio.js?v=20261222-6"></script>
   <script src="/radio/js/credits.js?v=20261222-2"></script>
   <script src="/js/radio-core.js?v=20261222-1"></script>
 </body>

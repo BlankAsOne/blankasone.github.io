@@ -4,7 +4,73 @@
 
 .radio-main { padding: clamp(1.4rem, 4vw, 3rem) 0 clamp(2rem, 5vw, 3.5rem); }
 
-.radio-intro { max-width: 44rem; margin-bottom: clamp(1.2rem, 3vw, 2.2rem); }
+.radio-intro { max-width: 100%; margin-bottom: clamp(0.9rem, 2.2vw, 1.45rem); }
+
+.radio-intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.2rem;
+}
+
+.radio-library-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(47, 211, 211, 0.34);
+  background: linear-gradient(180deg, rgba(20, 38, 46, 0.86), rgba(10, 20, 26, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+  font-family: var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.radio-library-dot {
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+  align-self: center;
+  background: #2fd3d3;
+  box-shadow: 0 0 8px rgba(47, 211, 211, 0.7);
+}
+
+.radio-library-label,
+.radio-library-unit {
+  font-size: 0.56rem;
+  color: rgba(196, 224, 230, 0.76);
+}
+
+.radio-library-count {
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #e9fbfc;
+}
+
+html[data-theme="light"] .radio-library-stat {
+  border-color: rgba(15, 111, 114, 0.28);
+  background: linear-gradient(180deg, #ffffff, #e3f0f4);
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px -10px rgba(10, 20, 24, 0.28);
+}
+
+html[data-theme="light"] .radio-library-dot {
+  background: #1fa3a3;
+  box-shadow: 0 0 6px rgba(31, 163, 163, 0.5);
+}
+
+html[data-theme="light"] .radio-library-label,
+html[data-theme="light"] .radio-library-unit {
+  color: #3a5760;
+}
+
+html[data-theme="light"] .radio-library-count {
+  color: #0b2c30;
+}
 
 .radio-title {
   margin: 0;
@@ -117,7 +183,7 @@
 
 @keyframes blink { 50% { opacity: 0.45; } }
 
-/* ---------- Disc ---------- */
+/* ---------- Disc (Full-bleed rotating Blank Y2K CD) ---------- */
 .disc-bay {
   position: relative;
   display: grid;
@@ -133,89 +199,92 @@
 
 .radio-disc {
   position: relative;
-  width: clamp(170px, 46vw, 270px);
+  width: clamp(174px, 46vw, 272px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0 1px, rgba(120, 140, 150, 0.08) 1px 3px),
-    conic-gradient(from 210deg, #d6e6ea, #f4fbfc 12%, #b9ccd3 25%, #e9f4f6 38%, #a9c3cb 50%, #f2fafb 62%, #bfd3da 75%, #e3eff2 88%, #d6e6ea);
-  box-shadow:
-    0 10px 24px -12px rgba(10, 20, 24, 0.55),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.75),
-    inset 0 0 0 4px rgba(120, 140, 150, 0.25);
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 22px rgba(10, 20, 24, 0.34));
+}
+
+html:not([data-theme="light"]) .radio-disc {
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 18px rgba(47, 211, 211, 0.24));
 }
 
 .radio-disc::before {
-  content: "";
+  content: none !important;
+}
+
+.disc-rotor {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0 1px, rgba(120, 140, 150, 0.08) 1px 3px),
-    conic-gradient(from 210deg, #d6e6ea, #f4fbfc 12%, #b9ccd3 25%, #e9f4f6 38%, #a9c3cb 50%, #f2fafb 62%, #bfd3da 75%, #e3eff2 88%, #d6e6ea);
-  box-shadow:
-    0 10px 24px -12px rgba(10, 20, 24, 0.55),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.75),
-    inset 0 0 0 4px rgba(120, 140, 150, 0.25);
+  will-change: transform;
 }
-.radio-disc { background: none; box-shadow: none; }
-.disc-shine, .disc-label, .radio-spindle { z-index: 1; }
 
-.deck[data-state="on"] .radio-disc::before,
-.deck[data-state="on"] .disc-shine { animation: spin 3.2s linear infinite; }
+.deck[data-state="on"] .disc-rotor {
+  animation: spin 3.2s linear infinite;
+}
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.disc-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  user-select: none;
+}
 
 .disc-shine {
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: 50%;
-  background: conic-gradient(from 30deg, transparent 0 8%, rgba(31, 163, 163, 0.22) 14%, transparent 22% 50%, rgba(169, 155, 224, 0.16) 58%, transparent 66%);
+  pointer-events: none;
+  background: conic-gradient(
+    from 28deg,
+    transparent 0 7%,
+    rgba(47, 211, 211, 0.2) 13%,
+    rgba(255, 255, 255, 0.32) 18%,
+    transparent 24% 49%,
+    rgba(169, 155, 224, 0.18) 56%,
+    rgba(255, 255, 255, 0.24) 61%,
+    transparent 67%
+  );
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 15.8%, #000 16.2%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 15.8%, #000 16.2%);
+}
+
+html[data-theme="light"] .disc-shine {
   mix-blend-mode: multiply;
-}
-
-.disc-label {
-  position: absolute;
-  inset: 27%;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0;
-  text-align: center;
-  background: radial-gradient(circle at 40% 35%, #ffffff, #e3eef1 70%, #c9d8dd);
-  box-shadow: inset 0 0 0 1px rgba(10, 20, 24, 0.12);
-  padding: 11% 4% 12%;
-}
-
-.disc-no {
-  font-family: var(--display);
-  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
-  letter-spacing: 0.18em;
-  color: var(--teal-ink);
-}
-
-.disc-name {
-  font-family: var(--display);
-  font-size: clamp(0.44rem, 1.35vw, 0.6rem);
-  white-space: nowrap;
-  letter-spacing: 0.06em;
-  color: #2c3c44;
+  opacity: 0.72;
 }
 
 .radio-spindle {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 13%;
-  height: auto;
+  z-index: 1;
+  width: 14.5%;
   aspect-ratio: 1 / 1;
-  margin: 0;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #ffffff, #d6e2e6 60%, #9fb0b8);
-  box-shadow: inset 0 0 0 2px rgba(10, 20, 24, 0.18), 0 1px 2px rgba(10, 20, 24, 0.25);
+  background: radial-gradient(circle at 38% 35%, #5b6d75 0%, #24333a 58%, #0e181d 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(10, 20, 24, 0.28);
+}
+
+.radio-spindle::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d9e6ea, #7b8e96 70%, #37474f);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 .laser {
@@ -504,7 +573,7 @@
 .footer-credits:hover { color: var(--teal-ink); border-bottom-color: var(--teal); }
 
 @media (prefers-reduced-motion: reduce) {
-  .deck[data-state="on"] .radio-disc,
+  .deck[data-state="on"] .disc-rotor,
   .deck[data-state="on"] .laser,
   .deck[data-state="on"] .status-dot { animation: none; }
 }
@@ -693,7 +762,8 @@ html[data-theme="light"] .sai-dance-ring {
   will-change: transform;
 }
 
-.sai-dancer img {
+.sai-dancer img,
+.sai-dancer canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -703,7 +773,8 @@ html[data-theme="light"] .sai-dance-ring {
   -webkit-user-drag: none;
 }
 
-html[data-theme="light"] .sai-dancer img {
+html[data-theme="light"] .sai-dancer img,
+html[data-theme="light"] .sai-dancer canvas {
   filter: drop-shadow(0 10px 14px rgba(10, 20, 24, 0.22));
 }
 

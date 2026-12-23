@@ -1,18 +1,26 @@
-/* Blank Radio full page controller + beat-locked frame-by-frame PS1 dance choreography for Sei (chill/angelic) & Sai (fiery/energetic). */
+/* Blank Radio full page controller + 48-frame beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic). */
 (function () {
   "use strict";
 
   var CHAR_KEY = "blank-character";
-  var FRAME_COUNT = 8;
-  var FRAME_BASE = "/radio/img/dance/";
+  var SHEET_VER = "20261222-1";
+  var FRAME_W = 300;
+  var FRAME_H = 400;
+  var SHEET_COLS = 8;
+  var FRAME_COUNT = 48;
+  var BASE_URL = "/radio/img/dance/";
 
   var unsub = null;
   var rafId = 0;
   var mounted = false;
-  var preloaded = { sei: false, sai: false };
   var themeObserver = null;
   var onCharEvent = null;
   var onStorageEvent = null;
+
+  var assets = {
+    sei: { sheet: null, poster: null, loading: false },
+    sai: { sheet: null, poster: null, loading: false }
+  };
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "00:00";
@@ -21,18 +29,29 @@
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  function frameUrl(charName, frameNum) {
-    var n = frameNum < 10 ? "0" + frameNum : String(frameNum);
-    return FRAME_BASE + charName + "-" + n + ".webp";
-  }
-
-  function preloadTwin(charName) {
-    if (preloaded[charName]) return;
-    preloaded[charName] = true;
-    for (var i = 1; i <= FRAME_COUNT; i++) {
-      var img = new Image();
-      img.decoding = "async";
-      img.src = frameUrl(charName, i);
+  function loadTwinAssets(charName, onReady) {
+    var slot = assets[charName];
+    if (!slot) return;
+    if (!slot.poster) {
+      var p = new Image();
+      p.decoding = "async";
+      p.onload = function () { if (onReady) onReady(charName); };
+      p.src = BASE_URL + charName + "-poster.webp?v=" + SHEET_VER;
+      slot.poster = p;
+    }
+    if (!slot.sheet && !slot.loading) {
+      slot.loading = true;
+      var s = new Image();
+      s.decoding = "async";
+      s.onload = function () {
+        slot.sheet = s;
+        slot.loading = false;
+        if (onReady) onReady(charName);
+      };
+      s.onerror = function () {
+        slot.loading = false;
+      };
+      s.src = BASE_URL + charName + "-sheet.webp?v=" + SHEET_VER;
     }
   }
 
@@ -64,28 +83,12 @@
     chill: "CHILL VIBE"
   };
 
-  // Distinct personality choreography sequences per twin & song danceStyle!
-  // Sai (black/teal): fiery, punchy, upbeat, feisty (01-04 Hype/Bounce, 05-08 Groove/Step)
-  // Sei (snow-white): cool, chill, cutsey, dreamy angelic (01-04 Sway/Chill, 05-08 Cutsey/Vibe)
-  var CHOREO = {
-    sai: {
-      idle: 5,
-      hype:   { mult: 2.0, seq: [1, 2, 3, 2, 4, 2, 7, 3] },
-      bounce: { mult: 1.0, seq: [1, 2, 3, 4, 5, 6, 7, 8] },
-      groove: { mult: 1.0, seq: [5, 6, 7, 8, 5, 2, 7, 4] },
-      sway:   { mult: 0.5, seq: [5, 6, 5, 8, 7, 6, 5, 8] },
-      chill:  { mult: 0.5, seq: [5, 6, 7, 8] },
-      tag:    { rate: 3.2, seq: [4, 1, 7, 3] }
-    },
-    sei: {
-      idle: 2,
-      hype:   { mult: 1.0, seq: [5, 6, 7, 8, 1, 6, 3, 8] },
-      bounce: { mult: 1.0, seq: [5, 6, 7, 6, 3, 2, 8, 4] },
-      groove: { mult: 1.0, seq: [1, 2, 3, 4, 5, 6, 7, 8] },
-      sway:   { mult: 0.5, seq: [1, 2, 3, 4, 1, 6, 3, 4] },
-      chill:  { mult: 0.5, seq: [1, 2, 4, 3, 2, 4] },
-      tag:    { rate: 2.2, seq: [2, 3, 5, 8] }
-    }
+  // Beats per full 48-frame seamless dance loop:
+  // At 120 BPM, 4 beats = 2.0s -> 24 FPS true fluid motion!
+  // At 145 BPM, 3 beats = 1.24s -> ~38 FPS punchy hype energy!
+  var BEATS_PER_LOOP = {
+    sai: { hype: 3.0, bounce: 4.0, groove: 4.0, sway: 5.0, chill: 6.0 },
+    sei: { hype: 3.5, bounce: 4.0, groove: 4.5, sway: 6.0, chill: 6.0 }
   };
 
   function mount() {
@@ -106,10 +109,13 @@
     var eq = document.getElementById("eq");
     var eqBars = eq ? Array.prototype.slice.call(eq.children) : [];
     var dancer = document.getElementById("sai-dancer");
-    var dancerImg = document.getElementById("sai-dancer-img");
+    var canvas = document.getElementById("sai-dancer-canvas");
+    var ctx = canvas ? canvas.getContext("2d") : null;
     var danceRing = document.getElementById("sai-dance-ring");
     var danceBadge = document.getElementById("sai-dance-badge");
     var trackCountEl = document.getElementById("radio-track-count");
+    var libraryCountEl = document.getElementById("radio-library-count");
+    var libraryUnitEl = document.getElementById("radio-library-unit");
 
     var lcd = {
       stream: document.getElementById("lcd-station"),
@@ -123,32 +129,68 @@
     };
 
     var activeChar = resolveCharacter();
-    var currentFrameSrc = "";
+    var lastDrawnKey = "";
     var lastSnap = null;
 
-    // Preload active character frames right away, and the other twin right after
-    preloadTwin(activeChar);
-    window.setTimeout(function () {
-      preloadTwin(activeChar === "sei" ? "sai" : "sei");
-    }, 150);
+    function drawFrame(charName, frameIdx, force) {
+      if (!ctx || !canvas) return;
+      var slot = assets[charName];
+      if (!slot) return;
+      var idx = ((frameIdx % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT;
+      var hasSheet = !!(slot.sheet && slot.sheet.complete && slot.sheet.naturalWidth > 0);
+      var key = charName + ":" + (hasSheet ? idx : "poster");
+      if (!force && key === lastDrawnKey) return;
 
-    function setFrame(charName, frameNum) {
-      if (!dancerImg) return;
-      var src = frameUrl(charName, frameNum);
-      if (src !== currentFrameSrc) {
-        currentFrameSrc = src;
-        dancerImg.src = src;
+      if (hasSheet) {
+        var col = idx % SHEET_COLS;
+        var row = Math.floor(idx / SHEET_COLS);
+        ctx.clearRect(0, 0, FRAME_W, FRAME_H);
+        ctx.drawImage(
+          slot.sheet,
+          col * FRAME_W,
+          row * FRAME_H,
+          FRAME_W,
+          FRAME_H,
+          0,
+          0,
+          FRAME_W,
+          FRAME_H
+        );
+        lastDrawnKey = key;
+        canvas.dataset.char = charName;
+        canvas.dataset.frame = String(idx);
+      } else if (slot.poster && slot.poster.complete && slot.poster.naturalWidth > 0) {
+        ctx.clearRect(0, 0, FRAME_W, FRAME_H);
+        ctx.drawImage(slot.poster, 0, 0, FRAME_W, FRAME_H);
+        lastDrawnKey = key;
+        canvas.dataset.char = charName;
+        canvas.dataset.frame = "0";
       }
     }
+
+    function onAssetReady(charName) {
+      if (mounted && charName === activeChar) {
+        drawFrame(activeChar, 0, true);
+      }
+    }
+
+    // Preload active character sprite sheet right away, and the other twin right after
+    loadTwinAssets(activeChar, onAssetReady);
+    window.setTimeout(function () {
+      loadTwinAssets(activeChar === "sei" ? "sai" : "sei", onAssetReady);
+    }, 150);
 
     function syncCharacterUI(charName) {
       var isSai = charName === "sai";
       document.documentElement.dataset.character = charName;
       if (dancer) dancer.setAttribute("data-character", charName);
-      if (dancerImg) {
-        dancerImg.alt = isSai
-          ? "Sai, black-and-teal low-poly PS1 style, dancing to the beat beside Blank Radio."
-          : "Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio.";
+      if (canvas) {
+        canvas.setAttribute(
+          "aria-label",
+          isSai
+            ? "Sai, black-and-teal low-poly PS1 style, dancing to the beat beside Blank Radio."
+            : "Sei, all-white low-poly PS1 style, dancing to the beat beside Blank Radio."
+        );
       }
 
       var kanjiEls = document.querySelectorAll("[data-radio-char-kanji]");
@@ -174,14 +216,12 @@
     function applyCharacter(charName, persist, broadcast) {
       if (charName !== "sei" && charName !== "sai") return;
       activeChar = charName;
-      preloadTwin(charName);
+      loadTwinAssets(charName, onAssetReady);
       if (persist) {
         try { localStorage.setItem(CHAR_KEY, charName); } catch (e) {}
       }
       syncCharacterUI(charName);
-      // Immediately update pose to new twin so swap feels instant even while paused
-      var idleFrame = CHOREO[activeChar].idle;
-      setFrame(activeChar, idleFrame);
+      drawFrame(activeChar, 0, true);
       if (broadcast) {
         window.dispatchEvent(new CustomEvent("blank:characterchange", { detail: { character: charName } }));
       }
@@ -220,8 +260,6 @@
     };
     window.addEventListener("storage", onStorageEvent);
 
-    // If user hasn't manually pinned a character, follow Night/Frost toggle automatically;
-    // if they HAVE pinned one, keep their chosen twin regardless of Night/Frost toggle!
     if (typeof MutationObserver !== "undefined") {
       themeObserver = new MutationObserver(function () {
         var pinned = savedCharacter();
@@ -235,8 +273,13 @@
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     }
 
+    // Dynamic total songs counter (formatted with toLocaleString for 21 -> 1,000+ -> 10,000+)
+    var totalTracks = core.tracks ? core.tracks.length : 0;
+    var formattedTotal = totalTracks.toLocaleString();
+    if (libraryCountEl) libraryCountEl.textContent = formattedTotal;
+    if (libraryUnitEl) libraryUnitEl.textContent = totalTracks === 1 ? "SONG" : "SONGS";
     if (trackCountEl) {
-      trackCountEl.textContent = core.tracks.length + " FULL-LENGTH GAME OST TRACKS · NO-REPEAT SHUFFLE";
+      trackCountEl.textContent = formattedTotal + " FULL-LENGTH GAME OST TRACKS · NO-REPEAT SHUFFLE";
     }
 
     btnTune.addEventListener("click", function () { core.togglePlay(); });
@@ -284,7 +327,6 @@
 
     unsub = core.subscribe(renderSnapshot);
 
-    // Subtle micro-motion state (real limb/body motion comes from frame-by-frame sprites!)
     var smooth = { x: 0, y: 0, glow: 0.24 };
     var smoothBass = 0;
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -325,58 +367,52 @@
 
       if (!dancer) return;
 
-      var choreo = CHOREO[activeChar] || CHOREO.sei;
       var isSai = activeChar === "sai";
       var tx = 0, ty = 0, glow = 0.22;
       var idleSec = nowMs * 0.001;
-      var frameNum = choreo.idle;
+      var frameIdx = 0;
 
-      if (!bs.playing || reducedMotion) {
-        frameNum = choreo.idle;
-        var breath = Math.sin(idleSec * 1.55);
-        ty = reducedMotion ? 0 : breath * -1.6;
-        glow = bs.playing ? (0.34 + smoothBass * 0.42) : (0.18 + 0.06 * (0.5 + 0.5 * breath));
+      if (reducedMotion) {
+        frameIdx = 0;
+        glow = bs.playing ? (0.34 + smoothBass * 0.42) : 0.2;
+      } else if (!bs.playing) {
+        // Gentle living idle sway across the opening frames so she never looks frozen
+        var idleWave = 0.5 - 0.5 * Math.cos(idleSec * 1.15);
+        frameIdx = Math.round(idleWave * 6);
+        ty = -idleWave * 1.5;
+        glow = 0.18 + 0.08 * idleWave;
       } else if (bs.kind === "tag") {
-        var tagSpec = choreo.tag;
-        var tagStep = Math.floor(idleSec * tagSpec.rate);
-        frameNum = tagSpec.seq[((tagStep % tagSpec.seq.length) + tagSpec.seq.length) % tagSpec.seq.length];
-        var pulse = Math.pow(Math.sin(idleSec * Math.PI * (isSai ? 3.8 : 2.4)), 2);
-        ty = -pulse * (isSai ? 4.5 : 2.5);
-        glow = 0.52 + pulse * 0.44;
+        frameIdx = Math.floor(idleSec * 18) % FRAME_COUNT;
+        var pulse = Math.pow(Math.sin(idleSec * Math.PI * (isSai ? 3.2 : 2.2)), 2);
+        ty = -pulse * (isSai ? 3.2 : 1.8);
+        glow = 0.5 + pulse * 0.42;
       } else {
-        // Exact beat-locked frame-by-frame choreography!
+        // Continuous high-FPS beat-locked playback across all 48 real motion frames!
         var style = bs.danceStyle || "groove";
-        var spec = choreo[style] || choreo.groove;
-        var beatIdx = Math.floor(bs.beatFloat * spec.mult);
-        var seqLen = spec.seq.length;
-        frameNum = spec.seq[((beatIdx % seqLen) + seqLen) % seqLen];
+        var loopMap = BEATS_PER_LOOP[activeChar] || BEATS_PER_LOOP.sei;
+        var beatsPerLoop = loopMap[style] || 4.0;
+        var cycle = ((bs.beatFloat / beatsPerLoop) % 1 + 1) % 1;
+        frameIdx = Math.floor(cycle * FRAME_COUNT) % FRAME_COUNT;
 
         var bp = bs.beatPhase;
-        var hp = bs.halfPhase;
         var beatHit = Math.exp(-bp * 7.0);
-        var dyn = 0.65 + Math.min(1, smoothBass * 1.4) * 0.55;
+        var dyn = 0.6 + Math.min(1, smoothBass * 1.35) * 0.5;
 
         if (isSai) {
-          // Sai: snappy, punchy vertical beat pop
-          var hopAmt = (style === "hype" || style === "bounce") ? 5.2 : 3.4;
-          ty = -(beatHit * hopAmt) * dyn;
-          tx = Math.sin(hp * Math.PI * 2) * 2.2 * dyn;
-          glow = 0.38 + beatHit * 0.52 * dyn;
+          ty = -(beatHit * 3.0) * dyn;
+          glow = 0.36 + beatHit * 0.54 * dyn;
         } else {
-          // Sei: smooth, floaty angelic micro-sway
-          var swayAmt = (style === "sway" || style === "chill") ? 2.4 : 3.0;
-          ty = -(Math.sin(bp * Math.PI) * swayAmt) * dyn;
-          tx = Math.sin(hp * Math.PI * 2) * 3.0 * dyn;
-          glow = 0.30 + beatHit * 0.40 * dyn;
+          ty = -(Math.sin(bp * Math.PI) * 1.8) * dyn;
+          glow = 0.28 + beatHit * 0.42 * dyn;
         }
       }
 
-      setFrame(activeChar, frameNum);
+      drawFrame(activeChar, frameIdx, false);
 
-      var k = bs.playing ? 0.38 : 0.12;
+      var k = bs.playing ? 0.35 : 0.12;
       smooth.x += (tx - smooth.x) * k;
       smooth.y += (ty - smooth.y) * k;
-      smooth.glow += (glow - smooth.glow) * 0.25;
+      smooth.glow += (glow - smooth.glow) * 0.24;
 
       dancer.style.transform =
         "translate3d(" + smooth.x.toFixed(2) + "px," + smooth.y.toFixed(2) + "px,0)";

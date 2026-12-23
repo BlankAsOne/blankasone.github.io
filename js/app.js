@@ -236,16 +236,21 @@
     slot._resetTilt = reset;
   }
 
-  /* Night mode shows all-white Saisei: same pose files from assets/poses-white/. */
+  /* Active twin: respects data-character ('sei' | 'sai'), falling back to theme. */
+  var SEI_VER = "?v=20261222-5";
   function nightSai() {
+    var ch = document.documentElement.dataset && document.documentElement.dataset.character;
+    if (ch === "sei") return true;
+    if (ch === "sai") return false;
     return document.documentElement.getAttribute("data-theme") !== "light";
   }
 
   function themedSai(url) {
     if (!url || !nightSai()) return url;
-    if (url.indexOf("assets/poses-white/") === 0) return url;
-    if (url.indexOf("assets/poses/") === 0) return "assets/poses-white/" + url.slice("assets/poses/".length);
-    if (url === "assets/sai-lowpoly.webp") return "assets/sai-lowpoly-white.webp";
+    var clean = url.split("?")[0];
+    if (clean.indexOf("assets/poses-white/") === 0) return clean + SEI_VER;
+    if (clean.indexOf("assets/poses/") === 0) return "assets/poses-white/" + clean.slice("assets/poses/".length) + SEI_VER;
+    if (clean === "assets/sai-lowpoly.webp" || clean === "assets/sai-lowpoly-white.webp") return "assets/sai-lowpoly-white.webp" + SEI_VER;
     return url;
   }
 
@@ -495,13 +500,14 @@
   }
 
   function getSheet(spec, cb) {
-    var s = idle.sheets[spec.url];
+    var key = themedSai(spec.url);
+    var s = idle.sheets[key];
     if (s) {
       if (s.state === "loading") s.waiters.push(cb);
       else cb(s.state === "ready" ? s : null);
       return;
     }
-    s = idle.sheets[spec.url] = { state: "loading", img: null, waiters: [cb] };
+    s = idle.sheets[key] = { state: "loading", img: null, waiters: [cb] };
     var img = new Image();
     img.decoding = "async";
     var finish = function (ok) {
@@ -515,7 +521,7 @@
       else finish(true);
     };
     img.onerror = function () { finish(false); };
-    img.src = themedSai(spec.url);
+    img.src = key;
   }
 
   function setupIdleCanvas() {
@@ -758,9 +764,13 @@
       : feat.game + ". " + feat.feat + ". Verified. Select disc.");
     if (isInProgress(feat)) button.classList.add("is-in-progress");
     button.tabIndex = -1;
+    var jewel = el("span", "slot-case");
+    jewel.append(el("span", "slot-case-spine"));
     var inner = el("span", "slot-inner");
     inner.append(discNode(feat, index < 12));
-    button.append(inner);
+    jewel.append(inner);
+    jewel.append(el("span", "slot-case-sheen"));
+    button.append(jewel);
     button.append(el("span", "slot-brackets"));
     button._feat = feat;
 
@@ -798,9 +808,13 @@
     var slot = el("div", "slot is-empty");
     slot.setAttribute("aria-hidden", "true");
     slot.dataset.poseKey = "empty:" + state.filter + ":" + state.page + ":" + i;
+    var jewel = el("span", "slot-case");
+    jewel.append(el("span", "slot-case-spine"));
     var inner = el("span", "slot-inner");
     inner.append(discNode(null, false));
-    slot.append(inner);
+    jewel.append(inner);
+    jewel.append(el("span", "slot-case-sheen"));
+    slot.append(jewel);
     slot.addEventListener("pointerenter", function () {
       showPose(slot._pose || 0);
     });
@@ -935,15 +949,20 @@
   }
 
   function renderDetail(feat) {
+    var hintEl = document.getElementById("select-hint");
     detail.replaceChildren();
     if (!feat) {
-      var p = el("p", "detail-empty", state.feats.length ? "Pick a letter or clear the search to see discs." : "No verified feats yet.");
+      if (hintEl) hintEl.hidden = false;
+      detail.classList.add("is-empty");
+      var p = el("p", "detail-empty", state.feats.length ? "Hover or focus a disc to preview it. Pick a letter or clear the search to see discs." : "No verified feats yet.");
       detail.append(p);
       var miniEmpty = document.getElementById("hall-detail-mini");
       if (miniEmpty) miniEmpty.replaceChildren();
       updateMini();
       return;
     }
+    if (hintEl) hintEl.hidden = true;
+    detail.classList.remove("is-empty");
     var kind = featKind(feat);
     var result = el("p", "detail-result" + (kind === "full" || kind === "rank" ? " is-gold" : "") + (kind === "progress" ? " is-progress" : ""), resultLabel(feat));
     detail.append(result);
@@ -1434,17 +1453,56 @@
     stopIdle();
   }
 
-  window.BLANK_HALL_APP = { mount: mountHall, unmount: unmountHall };
+  function scrollToHallCentered(smooth) {
+    var hall = document.getElementById("hall");
+    if (!hall) return;
+    var tools = hall.querySelector(".tools");
+    var selectEl = hall.querySelector(".select");
+    var header = document.querySelector(".site-header");
+    var mini = document.getElementById("blank-miniplayer");
+    var topBar = header ? header.getBoundingClientRect().height : 56;
+    var botBar = mini ? (mini.getBoundingClientRect().height + 16) : 84;
+    var availH = Math.max(320, window.innerHeight - topBar - botBar);
+    var targetTop;
+    if (tools && selectEl && window.innerWidth >= 860) {
+      var tr = tools.getBoundingClientRect();
+      var sr = selectEl.getBoundingClientRect();
+      var blockTop = tr.top + window.scrollY;
+      var blockBot = sr.bottom + window.scrollY;
+      var blockH = blockBot - blockTop;
+      if (blockH <= availH) {
+        targetTop = blockTop - topBar - Math.round((availH - blockH) / 2);
+      } else {
+        targetTop = blockTop - topBar - 12;
+      }
+    } else {
+      targetTop = hall.getBoundingClientRect().top + window.scrollY - topBar - 8;
+    }
+    window.scrollTo({
+      top: Math.max(0, Math.round(targetTop)),
+      behavior: smooth && !reduced() ? "smooth" : "auto"
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var a = event.target && event.target.closest ? event.target.closest('a[href="#hall"]') : null;
+    if (!a || !document.getElementById("hall")) return;
+    event.preventDefault();
+    if (history.replaceState) history.replaceState(null, "", "#hall");
+    scrollToHallCentered(true);
+  });
+
+  window.BLANK_HALL_APP = { mount: mountHall, unmount: unmountHall, scrollToHall: scrollToHallCentered };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountHall);
   } else if (!window.BLANK_RADIO_CORE) {
     mountHall();
   }
-  /* Theme switch: reload the current pose and its idle loop in the matching look. */
+  /* Theme or character switch: reload the current pose and its idle loop in the matching Sei/Sai look. */
   (function () {
     var last = nightSai();
-    new MutationObserver(function () {
+    function refreshCharacterPose() {
       var now = nightSai();
       if (now === last) return;
       last = now;
@@ -1465,6 +1523,11 @@
       im.onerror = done;
       im.src = url;
       preloadPoses();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    new MutationObserver(refreshCharacterPose).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-character"]
+    });
+    window.addEventListener("blank:characterchange", refreshCharacterPose);
   })();
 }());

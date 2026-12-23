@@ -353,7 +353,7 @@ a {
 /* ---------- Sections ---------- */
 .hall,
 .find {
-  padding: clamp(2rem, 5vw, 4rem) 0;
+  padding: clamp(1.5rem, 3.4vw, 2.8rem) 0;
   border-top: 1px solid var(--line);
   scroll-margin-top: 4rem;
 }
@@ -463,15 +463,78 @@ h2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-  margin-top: 1.4rem;
+  margin-top: 0.85rem;
+}
+
+.sai-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: end;
+  gap: 0.45rem;
 }
 
 .sai-stage {
   position: relative;
-  justify-self: end;
   width: 84px;
   aspect-ratio: 502 / 900;
   pointer-events: none;
+}
+
+/* Independent Sei ⇄ Sai twin swap button */
+.char-swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.5rem auto 0;
+  padding: 0.34rem 0.78rem;
+  border: 1px solid var(--silver);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  font-family: var(--display);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+
+.char-swap:hover {
+  border-color: var(--teal);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.char-swap-sep {
+  opacity: 0.55;
+  font-size: 0.74rem;
+}
+
+.char-swap-opt {
+  opacity: 0.48;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.char-swap[data-active="sei"] .char-swap-opt[data-opt="sei"],
+.char-swap[data-active="sai"] .char-swap-opt[data-opt="sai"] {
+  opacity: 1;
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+
+.char-swap--hero {
+  margin: 0;
+  padding: 0.26rem 0.68rem;
+  font-size: 0.58rem;
+}
+
+.char-swap--stage {
+  margin: 0;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.58rem;
+  white-space: nowrap;
 }
 
 .sai-stack {
@@ -554,21 +617,71 @@ h2 {
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--slot-empty);
-  border: 1px solid var(--silver);
-  perspective: 700px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  perspective: 760px;
   -webkit-tap-highlight-color: transparent;
 }
 
 .slot.is-filled {
-  background: var(--slot);
   cursor: pointer;
+}
+
+/* Whole square CD jewel case: outer frame, hinge spine, inner disc, and clear acrylic cover react together in 3D */
+.slot-case {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--slot-empty);
+  border: 1px solid var(--silver);
+  border-radius: 3px;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 0.75, 0.25, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+  will-change: transform;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(10, 20, 24, 0.08),
+    0 2px 6px rgba(10, 20, 24, 0.08);
+}
+
+.slot.is-filled .slot-case {
+  background: var(--slot);
+}
+
+/* Subtle left jewel-case hinge / spine */
+.slot-case-spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6.5%;
+  pointer-events: none;
+  border-right: 1px solid rgba(120, 142, 152, 0.32);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.38) 0%, rgba(191, 221, 227, 0.14) 55%, rgba(10, 20, 24, 0.06) 100%);
+  transform: translateZ(2px);
+}
+
+/* Dynamic specular reflection across the entire clear square jewel-case cover */
+.slot-case-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateZ(16px);
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.62) 0%, rgba(191, 221, 227, 0.24) 28%, transparent 62%),
+    linear-gradient(calc(118deg + var(--px, 0) * 22deg), transparent 24%, rgba(255, 255, 255, 0.34) 47%, rgba(191, 221, 227, 0.16) 53%, transparent 72%);
+  mix-blend-mode: screen;
+  transition: opacity 0.24s ease;
 }
 
 .slot-inner {
   position: absolute;
-  inset: 7%;
+  inset: 7.5% 5.5% 7.5% 9.5%;
   transform-style: preserve-3d;
+  transform: translateZ(4px);
   transition: transform 0.22s ease, filter 0.22s ease;
   will-change: transform;
 }
@@ -751,8 +864,9 @@ h2 {
   opacity: 1;
 }
 
-.slot.is-selected {
+.slot.is-selected .slot-case {
   background: #ffffff;
+  border-color: var(--teal);
 }
 
 .slot:focus-visible {
@@ -762,27 +876,49 @@ h2 {
 
 /* hover polish: float forward + cursor-tracked 3D tilt + parallax depths */
 @media (hover: hover) and (pointer: fine) {
-  .slot:hover .slot-inner {
-    transform: translateY(-5px) scale(1.035);
-    filter: drop-shadow(0 14px 16px rgba(10, 20, 24, 0.22));
+  .slot:hover,
+  .slot.is-tilting {
+    z-index: 4;
   }
 
-  .slot:hover .disc-sheen {
+  .slot.is-filled:hover .slot-case {
+    transform: translateY(-6px) scale(1.045);
+    border-color: rgba(47, 211, 211, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 14px 24px -6px rgba(10, 20, 24, 0.26),
+      0 0 18px -6px rgba(47, 211, 211, 0.35);
+  }
+
+  .slot.is-filled:hover .slot-case-sheen,
+  .slot.is-filled.is-tilting .slot-case-sheen,
+  .slot.is-filled:hover .disc-sheen,
+  .slot.is-filled.is-tilting .disc-sheen {
     opacity: 1;
   }
 
-  .slot.is-tilting .slot-inner {
-    transform: translateY(-7px) scale(1.05) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.08s ease-out, filter 0.22s ease;
+  .slot.is-filled.is-tilting .slot-case {
+    transform: translateY(-7px) scale(1.055) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.08s ease-out, box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      calc(var(--px, 0) * -10px) calc(14px + var(--py, 0) * -6px) 26px -6px rgba(10, 20, 24, 0.3),
+      0 0 22px -6px rgba(47, 211, 211, 0.42);
   }
 
-  .slot.is-empty:hover .slot-inner {
-    transform: translateY(-3px) scale(1.02);
-    filter: drop-shadow(0 8px 10px rgba(10, 20, 24, 0.12));
+  .slot.is-empty:hover .slot-case {
+    transform: translateY(-3px) scale(1.025);
+    box-shadow: 0 8px 14px -4px rgba(10, 20, 24, 0.16);
   }
 
-  .slot.is-empty.is-tilting .slot-inner {
+  .slot.is-empty:hover .slot-case-sheen,
+  .slot.is-empty.is-tilting .slot-case-sheen {
+    opacity: 0.55;
+  }
+
+  .slot.is-empty.is-tilting .slot-case {
     transform: translateY(-4px) scale(1.03) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.08s ease-out, box-shadow 0.2s ease;
   }
 }
 
@@ -800,18 +936,18 @@ h2 {
 }
 
 /* click sequence: compress, spring back */
-.slot.is-press .slot-inner {
+.slot.is-press .slot-case {
   animation: disc-press 0.3s cubic-bezier(0.3, 0.7, 0.4, 1.4) both;
 }
 
 @keyframes disc-press {
   0% { transform: scale(1); }
-  35% { transform: scale(0.86) translateY(3px); }
-  75% { transform: scale(1.05) translateY(-4px); }
+  35% { transform: scale(0.9) translateY(3px); }
+  75% { transform: scale(1.04) translateY(-4px); }
   100% { transform: scale(1); }
 }
 
-.slot.is-pop .slot-inner {
+.slot.is-pop .slot-case {
   animation: disc-pop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.4) both;
 }
 
@@ -899,19 +1035,19 @@ h2 {
 .detail {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.5rem 1.25rem;
+  gap: 0.35rem 1.1rem;
   align-items: center;
-  margin-top: 1.1rem;
-  padding: 1rem 1.1rem;
+  margin: 0.5rem 0 0.7rem;
+  padding: 0.62rem 1rem;
   background: var(--ink);
   color: var(--frost);
-  min-height: 6.5rem;
+  min-height: 4.3rem;
 }
 
 .detail-result {
   font-family: var(--display);
   font-style: italic;
-  font-size: clamp(1.6rem, 4.5vw, 2.6rem);
+  font-size: clamp(1.25rem, 3vw, 1.95rem);
   line-height: 1;
   color: var(--frost);
   white-space: nowrap;
@@ -1389,12 +1525,16 @@ h2 {
     align-items: start;
   }
 
-  .sai-stage {
-    position: relative;
-    top: auto;
+  .sai-col {
     justify-self: center;
     align-self: start;
     width: min(100%, 240px);
+  }
+
+  .sai-stage {
+    position: relative;
+    top: auto;
+    width: 100%;
     margin-bottom: 0;
   }
 
@@ -1444,11 +1584,19 @@ h2 {
     white-space: nowrap;
   }
 
-  .disc-grid { --cols: 6; gap: 16px; }
+  .disc-grid { --cols: 6; gap: 10px; margin-top: 0.45rem; max-width: 780px; }
 
   .detail {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 1.2rem 1.6rem;
+    padding: 0.55rem 1rem;
+    min-height: 3.9rem;
+    margin: 0.4rem 0 0.5rem;
+    max-width: 780px;
+  }
+
+  .select-head {
+    max-width: 780px;
+    padding-bottom: 0.4rem;
   }
 
   .detail-open {
@@ -1486,7 +1634,7 @@ h2 {
     grid-template-areas: "sai" "main";
   }
 
-  .sai-stage {
+  .sai-col {
     grid-area: sai;
     margin-bottom: -0.2rem;
   }
@@ -1519,15 +1667,31 @@ h2 {
 
   .select-head { grid-area: head; align-self: end; }
 
-  .sai-stage {
+  .sai-col {
     grid-area: sai;
     position: relative;
     top: auto;
     z-index: 5;
     align-self: end;
     justify-self: center;
+    width: 74px;
+    margin: 0;
+    gap: 0.25rem;
+  }
+
+  .sai-stage {
     width: 70px;
     margin: 0;
+  }
+
+  .char-swap--stage {
+    padding: 0.18rem 0.4rem;
+    font-size: 0.46rem;
+    gap: 0.18rem;
+    white-space: nowrap;
+  }
+  .char-swap--stage [lang="ja"] {
+    display: none;
   }
 
   /* the "Select feat" heading sits behind the pinned strip on phones, so drop its row */
@@ -1957,19 +2121,30 @@ html:has(#feat-view[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 .slot:hover .disc.is-in-progress .disc-water,
 .slot:focus-visible .disc.is-in-progress .disc-water,
-.slot.is-in-progress.is-selected .disc-water {
+.slot.is-in-progress.is-selected .disc-water,
+.slot.is-in-progress.is-press .disc-water,
+.case-disc .disc.is-in-progress .disc-water {
   transform: translateY(0);
+}
+
+.case-disc .disc.is-in-progress .disc-water,
+.case-disc .disc.is-in-progress .disc-water-pct {
+  transition: none;
 }
 
 .slot:hover .disc.is-in-progress .disc-wave,
 .slot:focus-visible .disc.is-in-progress .disc-wave,
-.slot.is-in-progress.is-selected .disc-wave {
+.slot.is-in-progress.is-selected .disc-wave,
+.slot.is-in-progress.is-press .disc-wave,
+.case-disc .disc.is-in-progress .disc-wave {
   animation-play-state: running;
 }
 
 .slot:hover .disc.is-in-progress .disc-water-pct,
 .slot:focus-visible .disc.is-in-progress .disc-water-pct,
-.slot.is-in-progress.is-selected .disc-water-pct {
+.slot.is-in-progress.is-selected .disc-water-pct,
+.slot.is-in-progress.is-press .disc-water-pct,
+.case-disc .disc.is-in-progress .disc-water-pct {
   opacity: 1;
 }
 

@@ -1,11 +1,12 @@
 /* Blank Radio full page controller + multi-move beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic).
+   v5: Sai groove + widegroove (arms moving with hips and steps) replace shuffle + step-touch.
    v4: each twin has 3 distinct full-body dance moves + a calm paused idle. The track's stored danceStyle picks the
    lead move; on 8-folded-beat phrase boundaries the dancer rotates to the next move with a short crossfade. */
 (function () {
   "use strict";
 
   var CHAR_KEY = "blank-character";
-  var SHEET_VER = "20261223-4";
+  var SHEET_VER = "20261223-5";
   var FRAME_W = 300;
   var FRAME_H = 400;
   var SHEET_COLS = 10;
@@ -29,8 +30,8 @@
       idle:   { frames: 74,  dur: 148 / 24 }
     },
     sai: {
-      shuffle:   { frames: 44,  dur: 44 / 24 },
-      steptouch: { frames: 49,  dur: 49 / 24 },
+      groove:     { frames: 45,  dur: 45 / 24 },
+      widegroove: { frames: 59,  dur: 59 / 24 },
       bounce:    { frames: 106, dur: 106 / 24 },
       idle:      { frames: 41,  dur: 81 / 24 }
     }
@@ -46,11 +47,11 @@
       chill:  ["sway", "step", "bounce"]
     },
     sai: {
-      groove: ["shuffle", "steptouch", "bounce"],
-      bounce: ["bounce", "shuffle", "steptouch"],
-      hype:   ["shuffle", "bounce", "steptouch"],
-      sway:   ["steptouch", "shuffle", "bounce"],
-      chill:  ["steptouch", "bounce", "shuffle"]
+      groove: ["groove", "widegroove", "bounce"],
+      bounce: ["bounce", "groove", "widegroove"],
+      hype:   ["groove", "bounce", "widegroove"],
+      sway:   ["widegroove", "groove", "bounce"],
+      chill:  ["widegroove", "bounce", "groove"]
     }
   };
 

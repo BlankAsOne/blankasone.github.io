@@ -321,6 +321,11 @@
   function buildPoseLayers() {
     poseStack = document.getElementById("sai-stack");
     if (!poseStack) return;
+    poseStack.replaceChildren();
+    poseStack.classList.remove("is-idle");
+    poses.layers = [];
+    idle.canvas = null;
+    idle.ctx = null;
     for (var i = 0; i < 2; i += 1) {
       var img = document.createElement("img");
       img.alt = "";
@@ -397,7 +402,9 @@
     frame: 0,
     timer: 0,
     onScreen: true,
-    loadedManifest: false
+    loadedManifest: false,
+    observer: null,
+    watchersBound: false
   };
 
   function idleNum(obj, keys, fallback) {
@@ -562,7 +569,8 @@
   }
 
   function setupIdleCanvas() {
-    if (!poseStack || idle.canvas) return;
+    if (!poseStack || !document.contains(poseStack)) return;
+    if (idle.canvas && idle.canvas.parentNode === poseStack && idle.ctx) return;
     var c = document.createElement("canvas");
     c.className = "sai-idle";
     c.width = 502;
@@ -616,6 +624,9 @@
     if (!idle.canvas || !idle.ctx) return;
     getSheet(spec, function (sheet) {
       if (!sheet || index !== poses.current || !idleCanRun()) return;
+      if (!poseStack || !document.contains(poseStack)) return;
+      setupIdleCanvas();
+      if (!idle.canvas || idle.canvas.parentNode !== poseStack || !idle.ctx) return;
       if (idle.active === index) return;
       var count = drawIdleFrame(spec, sheet, 0);
       idle.frame = 0;
@@ -650,7 +661,7 @@
     if (poses.current < 0) return;
     if (idle.active === poses.current) {
       var spec = specForPose(idle.active);
-      var sheet = spec && idle.sheets[spec.url];
+      var sheet = spec && idle.sheets[themedSai(spec.url)];
       if (spec && sheet && sheet.state === "ready") {
         var count = spec.count || 1;
         if (count > 1 && !idle.timer) scheduleIdle(spec, sheet, count);
@@ -661,21 +672,30 @@
   }
 
   function setupIdleWatchers() {
+    if (idle.observer) {
+      idle.observer.disconnect();
+      idle.observer = null;
+    }
+    idle.onScreen = true;
     var hall = document.getElementById("hall");
     if (hall && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
+      idle.observer = new IntersectionObserver(function (entries) {
         idle.onScreen = entries[0].isIntersecting;
         refreshIdle();
-      }).observe(hall);
+      });
+      idle.observer.observe(hall);
     }
-    document.addEventListener("visibilitychange", refreshIdle);
-    if (reduceMotion) {
-      var onChange = function () {
-        if (reduced()) stopIdle();
-        else refreshIdle();
-      };
-      if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", onChange);
-      else if (reduceMotion.addListener) reduceMotion.addListener(onChange);
+    if (!idle.watchersBound) {
+      idle.watchersBound = true;
+      document.addEventListener("visibilitychange", refreshIdle);
+      if (reduceMotion) {
+        var onChange = function () {
+          if (reduced()) stopIdle();
+          else refreshIdle();
+        };
+        if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", onChange);
+        else if (reduceMotion.addListener) reduceMotion.addListener(onChange);
+      }
     }
   }
 
@@ -1131,8 +1151,16 @@
      and stays shown whenever a feat is selected. Tapping the bar opens that feat. */
   var phoneQuery = window.matchMedia("(max-width: 859px)");
   var updateMini = function () {};
+  var miniObservers = [];
+  var phoneQueryBound = false;
+
+  function disconnectMiniObservers() {
+    miniObservers.forEach(function (obs) { obs.disconnect(); });
+    miniObservers = [];
+  }
 
   function setupMiniDetail() {
+    disconnectMiniObservers();
     var mini = document.getElementById("hall-detail-mini");
     if (mini) {
       mini.addEventListener("click", function () {
@@ -1141,7 +1169,10 @@
         var node = document.getElementById("feat-" + feat.id);
         openWithCase(feat, node || mini, mini.querySelector(".mini-open") || mini);
       });
-      if (phoneQuery.addEventListener) phoneQuery.addEventListener("change", function () { updateMini(); });
+      if (!phoneQueryBound && phoneQuery.addEventListener) {
+        phoneQueryBound = true;
+        phoneQuery.addEventListener("change", function () { updateMini(); });
+      }
     }
     if (!mini || !("IntersectionObserver" in window)) return;
     var detailVisible = true, gridVisible = false;
@@ -1149,14 +1180,17 @@
       mini.hidden = phoneQuery.matches ? !state.selected : (detailVisible || !gridVisible || !state.selected);
     };
     updateMini();
-    new IntersectionObserver(function (entries) {
+    var obsDetail = new IntersectionObserver(function (entries) {
       detailVisible = entries[0].isIntersecting;
       updateMini();
-    }).observe(detail);
-    new IntersectionObserver(function (entries) {
+    });
+    obsDetail.observe(detail);
+    var obsGrid = new IntersectionObserver(function (entries) {
       gridVisible = entries[0].isIntersecting;
       updateMini();
-    }, { rootMargin: "-120px 0px 0px 0px" }).observe(gridMount);
+    }, { rootMargin: "-120px 0px 0px 0px" });
+    obsGrid.observe(gridMount);
+    miniObservers.push(obsDetail, obsGrid);
   }
 
   /* ---------- Feat view ---------- */
@@ -1488,20 +1522,51 @@
     }
   }
 
+  var mountedGrid = null;
+
   function mountHall() {
-    if (!document.getElementById("hall-grid")) return;
+    var mount = document.getElementById("hall-grid");
+    if (!mount || mountedGrid === mount) return;
+    mountedGrid = mount;
     stopIdle();
+    disconnectMiniObservers();
+    if (idle.observer) {
+      idle.observer.disconnect();
+      idle.observer = null;
+    }
+    idle.canvas = null;
+    idle.ctx = null;
+    idle.onScreen = true;
+    poseStack = null;
     state.feats = [];
     state.selected = null;
     state.query = "";
-    state.letter = "ALL";
+    state.filter = "ALL";
+    state.page = 0;
+    busy = false;
+    closing = false;
+    poses.token += 1;
     poses.current = -1;
     poses.layers = [];
     init();
   }
 
   function unmountHall() {
+    mountedGrid = null;
     stopIdle();
+    disconnectMiniObservers();
+    if (idle.observer) {
+      idle.observer.disconnect();
+      idle.observer = null;
+    }
+    idle.canvas = null;
+    idle.ctx = null;
+    poseStack = null;
+    poses.token += 1;
+    poses.current = -1;
+    poses.layers = [];
+    busy = false;
+    closing = false;
   }
 
   function scrollToHallCentered(smooth) {
@@ -1546,7 +1611,9 @@
   window.BLANK_HALL_APP = { mount: mountHall, unmount: unmountHall, scrollToHall: scrollToHallCentered };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountHall);
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.BLANK_RADIO_CORE) mountHall();
+    });
   } else if (!window.BLANK_RADIO_CORE) {
     mountHall();
   }

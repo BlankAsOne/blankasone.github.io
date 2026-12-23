@@ -74,7 +74,7 @@
     root.appendChild(sec);
 
     var total = document.getElementById("credits-total");
-    if (total) total.textContent = tracks.length + " verified video game tracks · 6 Saisei DJ tags";
+    if (total) total.textContent = tracks.length + " verified video game tracks · 6 Virelai DJ tags";
   }
 
   window.BLANK_CREDITS = { mount: mount };

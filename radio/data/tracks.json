@@ -324,32 +324,32 @@
     {
       "id": "signature",
       "name": "Signature",
-      "file": "audio/tags/saisei-tag-01-signature.mp3"
+      "file": "audio/tags/virelai-tag-01-signature.mp3"
     },
     {
       "id": "on-the-deck",
       "name": "On the Deck",
-      "file": "audio/tags/saisei-tag-02-on-the-deck.mp3"
+      "file": "audio/tags/virelai-tag-02-on-the-deck.mp3"
     },
     {
       "id": "blank-playback",
       "name": "Blank Playback",
-      "file": "audio/tags/saisei-tag-03-blank-playback.mp3"
+      "file": "audio/tags/virelai-tag-03-blank-playback.mp3"
     },
     {
       "id": "razor",
       "name": "Razor",
-      "file": "audio/tags/saisei-tag-v2-01-razor.mp3"
+      "file": "audio/tags/virelai-tag-v2-01-razor.mp3"
     },
     {
       "id": "deck-sharp",
       "name": "Deck Sharp",
-      "file": "audio/tags/saisei-tag-v2-02-deck-sharp.mp3"
+      "file": "audio/tags/virelai-tag-v2-02-deck-sharp.mp3"
     },
     {
       "id": "blank-drop",
       "name": "Blank Drop",
-      "file": "audio/tags/saisei-tag-v2-03-blank-drop.mp3"
+      "file": "audio/tags/virelai-tag-v2-03-blank-drop.mp3"
     }
   ]
 }

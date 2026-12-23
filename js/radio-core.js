@@ -1,5 +1,5 @@
 /* Blank Radio Core: persistent singleton unified audio engine, minimalist miniplayer,
-   no-repeat Fisher-Yates shuffle bag, 6 Saisei DJ tags (random 1-2 song cadence),
+   no-repeat Fisher-Yates shuffle bag, 6 Virelai DJ tags (random 1-2 song cadence),
    20% autoplay + gesture unlock, Web Audio beat analyser, and zero-skip PJAX soft router. */
 (function () {
   "use strict";
@@ -160,7 +160,7 @@
       if (state.kind === "tag" && state.currentTag) {
         var djName = document.documentElement.getAttribute("data-theme") === "light" ? "DJ Sai" : "DJ Sei";
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: "Saisei: " + state.currentTag.name,
+          title: "Virelai: " + state.currentTag.name,
           artist: djName,
           album: "Blank Radio",
           artwork: art
@@ -281,7 +281,7 @@
     emit();
   }
 
-  // Track ended -> randomly trigger a Saisei DJ tag every 1 or 2 songs, else next track from no-repeat bag
+  // Track ended -> randomly trigger a Virelai DJ tag every 1 or 2 songs, else next track from no-repeat bag
   audio.addEventListener("ended", function () {
     if (state.kind === "tag") {
       var nextT = nextTrackFromBag();
@@ -527,7 +527,7 @@
 
     if (state.kind === "tag" && state.currentTag) {
       mini.title.textContent = "DJ DROP · " + state.currentTag.name;
-      mini.sub.textContent = "Blank Radio · Saisei on the deck";
+      mini.sub.textContent = "Blank Radio · Virelai on the deck";
     } else if (state.currentTrack) {
       mini.title.textContent = state.currentTrack.title;
       if (state.awaitingGesture) {

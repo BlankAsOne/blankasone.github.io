@@ -420,7 +420,7 @@
       if (lcd.stream) lcd.stream.textContent = "BLANK RADIO · UNIFIED STREAM";
       if (snap.kind === "tag" && snap.tag) {
         if (lcd.mode) lcd.mode.textContent = "DJ DROP";
-        if (lcd.track) lcd.track.textContent = "Saisei: " + snap.tag.name;
+        if (lcd.track) lcd.track.textContent = "Virelai: " + snap.tag.name;
         if (lcd.game) lcd.game.textContent = activeChar === "sai" ? "DJ SAI · P2" : "DJ SEI · P2";
         if (lcd.album) lcd.album.textContent = "BLANK RADIO";
         if (lcd.license) lcd.license.textContent = "ORIGINAL TAG";

@@ -27,6 +27,10 @@
    used on the disc everywhere (library, hover, press, case opening, feat view, phones).
    Use it when the plain circle crop of the cover would cut off the title or other key art.
    Leave it out and the cover is circle-cropped as usual.
+
+   cover.case (optional): the full portrait/square game cover art shown on the FRONT of the
+   closed jewel case on the shelf. Leave it out and cover.src is used. The disc inside
+   (seen when the case opens and in the feat view) still uses cover.disc / cover.src.
 */
 window.BLANK_HALL = {
   "feats": [
@@ -48,7 +52,8 @@ window.BLANK_HALL = {
         "alt": "ELDEN RING NIGHTREIGN cover art.",
         "width": 600,
         "height": 900,
-        "disc": "assets/covers/001-elden-ring-nightreign-disc.png"
+        "disc": "assets/covers/001-elden-ring-nightreign-disc.png",
+        "case": "assets/covers/001-elden-ring-nightreign.jpg"
       },
       "proofs": [
         {
@@ -100,7 +105,8 @@ window.BLANK_HALL = {
         "alt": "BLOODSTAINED: CURSE OF THE MOON disc label: a full moon over a gothic castle with a sword.",
         "width": 690,
         "height": 690,
-        "disc": "assets/covers/002-bloodstained-curse-of-the-moon-disc.png"
+        "disc": "assets/covers/002-bloodstained-curse-of-the-moon-disc.png",
+        "case": "assets/covers/002-bloodstained-curse-of-the-moon.jpg"
       }
     }
   ]

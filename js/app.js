@@ -196,6 +196,43 @@
     return disc;
   }
 
+  /* ---------- Jewel-case front: full square game cover art (like a real disc case) ---------- */
+  function caseArtSrc(feat) {
+    if (!feat || !feat.cover || typeof feat.cover !== "object") return "";
+    if (typeof feat.cover.case === "string" && safeSrc(feat.cover.case)) return feat.cover.case;
+    if (safeSrc(feat.cover.src)) return feat.cover.src;
+    return "";
+  }
+
+  function caseFrontNode(feat, eager) {
+    var kind = featKind(feat);
+    var front = el("span", "slot-case-front case-front--" + kind);
+    front.setAttribute("aria-hidden", "true");
+    var src = caseArtSrc(feat);
+    if (src) {
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.decoding = "sync";
+      img.loading = eager ? "eager" : "lazy";
+      front.append(img);
+    } else {
+      front.classList.add("is-fallback");
+      front.append(el("span", "disc-fallback-title", feat.game));
+    }
+    if (isInProgress(feat)) {
+      var water = el("span", "disc-water");
+      water.style.setProperty("--fill", progressOf(feat) + "%");
+      water.append(el("span", "disc-wave disc-wave--back"));
+      water.append(el("span", "disc-wave disc-wave--front"));
+      water.append(el("span", "disc-water-body"));
+      water.append(el("span", "disc-water-pct", progressOf(feat) + "%"));
+      front.append(water);
+    }
+    front.append(el("span", "slot-case-front-gloss"));
+    return front;
+  }
+
   /* ---------- Hover: float forward + cursor-tracked 3D tilt + parallax + sheen ---------- */
   var MAX_TILT = 9; /* degrees */
 
@@ -237,7 +274,7 @@
   }
 
   /* Active twin: respects data-character ('sei' | 'sai'), falling back to theme. */
-  var SEI_VER = "?v=20261222-5";
+  var SEI_VER = "?v=20261222-6";
   function nightSai() {
     var ch = document.documentElement.dataset && document.documentElement.dataset.character;
     if (ch === "sei") return true;
@@ -769,6 +806,7 @@
     var inner = el("span", "slot-inner");
     inner.append(discNode(feat, index < 12));
     jewel.append(inner);
+    jewel.append(caseFrontNode(feat, index < 12));
     jewel.append(el("span", "slot-case-sheen"));
     button.append(jewel);
     button.append(el("span", "slot-brackets"));
@@ -1024,6 +1062,19 @@
       copy.style.filter = "none";
       caseFx.insertBefore(copy, caseFx.querySelector(".case-lid"));
     }
+    var oldFront = caseFx.querySelector(".case-lid-front");
+    if (oldFront) oldFront.remove();
+    var front = slot.querySelector(".slot-case-front");
+    var lid = caseFx.querySelector(".case-lid");
+    if (front && lid) {
+      var fcopy = front.cloneNode(true);
+      fcopy.classList.add("case-lid-front");
+      lid.append(fcopy);
+      caseFx.classList.add("has-front");
+    } else {
+      caseFx.classList.remove("has-front");
+    }
+    caseFx.classList.toggle("is-progress", !!(slot._feat && isInProgress(slot._feat)));
     caseFx.style.left = r.left + "px";
     caseFx.style.top = r.top + "px";
     caseFx.style.width = r.width + "px";

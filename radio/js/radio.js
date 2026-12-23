@@ -1,13 +1,13 @@
-/* Blank Radio full page controller + 48-frame beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic). */
+/* Blank Radio full page controller + 60-frame beat-locked canvas dance engine for Sei (chill/angelic) & Sai (fiery/energetic). */
 (function () {
   "use strict";
 
   var CHAR_KEY = "blank-character";
-  var SHEET_VER = "20261222-1";
+  var SHEET_VER = "20261222-2";
   var FRAME_W = 300;
   var FRAME_H = 400;
-  var SHEET_COLS = 8;
-  var FRAME_COUNT = 48;
+  var SHEET_COLS = 10;
+  var FRAME_COUNT = 60;
   var BASE_URL = "/radio/img/dance/";
 
   var unsub = null;
@@ -83,13 +83,36 @@
     chill: "CHILL VIBE"
   };
 
-  // Beats per full 48-frame seamless dance loop:
-  // At 120 BPM, 4 beats = 2.0s -> 24 FPS true fluid motion!
-  // At 145 BPM, 3 beats = 1.24s -> ~38 FPS punchy hype energy!
-  var BEATS_PER_LOOP = {
-    sai: { hype: 7.0, bounce: 8.0, groove: 8.0, sway: 10.0, chill: 10.0 },
-    sei: { hype: 8.0, bounce: 8.0, groove: 10.0, sway: 12.0, chill: 12.0 }
-  };
+  // Natural dance tempo of each rebuilt 60-frame full-body loop (seconds at 1.0x real time):
+  // Sei: 90 source frames @24fps = 3.75s city-pop two-step; Sai: 60 source frames @24fps = 2.50s hip-hop groove.
+  var NATURAL_LOOP_SEC = { sei: 3.75, sai: 2.5 };
+
+  // Fold the track BPM into the natural human groove range (85-130 BPM):
+  // fast OSTs play in half-time (e.g. 152.7 -> 76.35, 170 -> 85) instead of making her tweak.
+  function foldBpm(bpm) {
+    var b = (typeof bpm === "number" && isFinite(bpm) && bpm > 0) ? bpm : 120;
+    var guard = 0;
+    while (b > 135 && guard++ < 8) b = b / 2;
+    // only double tempos that were slow to begin with (a halved 136-139 BPM track must not bounce back)
+    if (guard === 0) { while (b < 70 && guard++ < 8) b = b * 2; }
+    return b;
+  }
+
+  // Folded beats per loop: pick the whole/half beat count whose loop duration sits closest
+  // to the clip's natural duration, keeping playback speed within 0.85x-1.15x real time.
+  function beatsPerLoopFor(charName, bpm) {
+    var folded = foldBpm(bpm);
+    var nat = NATURAL_LOOP_SEC[charName] || NATURAL_LOOP_SEC.sei;
+    var ideal = nat * folded / 60;
+    var best = null;
+    for (var n = 1; n <= 32; n++) {
+      var cand = n / 2;
+      var speed = ideal / cand;
+      if (speed < 0.85 || speed > 1.15) continue;
+      if (best === null || Math.abs(Math.log(speed)) < Math.abs(Math.log(ideal / best))) best = cand;
+    }
+    return best === null ? ideal : best;
+  }
 
   function mount() {
     unmount();
@@ -387,11 +410,13 @@
         ty = -pulse * (isSai ? 3.2 : 1.8);
         glow = 0.5 + pulse * 0.42;
       } else {
-        // Continuous high-FPS beat-locked playback across all 48 real motion frames!
-        var style = bs.danceStyle || "groove";
-        var loopMap = BEATS_PER_LOOP[activeChar] || BEATS_PER_LOOP.sei;
-        var beatsPerLoop = loopMap[style] || 4.0;
-        var cycle = ((bs.beatFloat / beatsPerLoop) % 1 + 1) % 1;
+        // Continuous beat-locked playback across all 60 real full-body motion frames!
+        // Folded-beat clock keeps fast tracks in smooth half-time; loop length tracks the clip's natural tempo.
+        var bpmNow = bs.bpm || 120;
+        var foldedNow = foldBpm(bpmNow);
+        var beatsPerLoop = beatsPerLoopFor(activeChar, bpmNow);
+        var foldedBeat = bs.beatFloat * (foldedNow / bpmNow);
+        var cycle = ((foldedBeat / beatsPerLoop) % 1 + 1) % 1;
         frameIdx = Math.floor(cycle * FRAME_COUNT) % FRAME_COUNT;
 
         var bp = bs.beatPhase;

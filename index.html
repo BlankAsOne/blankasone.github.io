@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="/radio/css/radio.css?v=20261222-7">
   <link rel="stylesheet" href="/css/miniplayer.css?v=20261222-1">
   <link rel="stylesheet" href="/css/theme.css?v=20261222-5">
+  <link rel="stylesheet" href="/css/dragon-court.css?v=20261223-1">
 </head>
 <body>
   <div id="pjax-root">
@@ -66,6 +67,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
+          <span class="dc-crown" aria-hidden="true"></span>
           <p class="seal" translate="no">
             <span class="mark" lang="ja">「　」</span>
             <span class="seal-word">Blank</span>
@@ -83,8 +85,8 @@
         </div>
         <figure class="hero-art">
           <picture data-hero-picture>
-          <source data-night="assets/sai-two-sais-white-night-600.webp?v=20261222-6 600w, assets/sai-two-sais-white-night.webp?v=20261222-6 1000w" data-light="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" srcset="assets/sai-two-sais-white-night-600.webp?v=20261222-6 600w, assets/sai-two-sais-white-night.webp?v=20261222-6 1000w">
-          <img src="assets/sai-two-sais-white-night.webp?v=20261222-6" srcset="assets/sai-two-sais-white-night-600.webp?v=20261222-6 600w, assets/sai-two-sais-white-night.webp?v=20261222-6 1000w" data-night="assets/sai-two-sais-white-night.webp?v=20261222-6" data-night-srcset="assets/sai-two-sais-white-night-600.webp?v=20261222-6 600w, assets/sai-two-sais-white-night.webp?v=20261222-6 1000w" data-light="assets/sai-two-sais.webp" data-light-srcset="assets/sai-two-sais-600.webp 600w, assets/sai-two-sais.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1333" alt="Two Sais: Virelai facing forward, with a strip across her eyes showing her low-poly self." fetchpriority="high" decoding="async">
+          <source data-night="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w" data-light="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w" srcset="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w">
+          <img src="assets/dragon-court/virelai-dragon-facecard.webp" srcset="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w" data-night="assets/dragon-court/virelai-dragon-facecard.webp" data-night-srcset="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w" data-light="assets/dragon-court/virelai-dragon-facecard.webp" data-light-srcset="assets/dragon-court/virelai-dragon-facecard-600.webp 600w, assets/dragon-court/virelai-dragon-facecard.webp 1000w" sizes="(min-width: 860px) 440px, 88vw" width="1000" height="1000" alt="Virelai, the emerald song-dragon of the dragon court, with emerald horns, spiky double buns and silver headphones." fetchpriority="high" decoding="async">
           </picture>
           <figcaption class="hero-caption">
             <span class="hero-caption-id"><span lang="ja" translate="no" data-char-kanji>生</span> <span data-char-name>Sei</span></span>
@@ -102,6 +104,7 @@
       <div class="wrap">
         <div class="hall-head">
           <div>
+            <span class="dc-crown dc-crown--left" aria-hidden="true"></span>
             <p class="kicker">Verified <span class="kicker-sep" aria-hidden="true">/</span> 100% or #1</p>
             <h2 id="hall-title">Hall of Feats</h2>
           </div>
@@ -156,6 +159,7 @@
 
     <section class="find" id="find" aria-labelledby="find-title">
       <div class="wrap">
+        <span class="dc-crown dc-crown--left" aria-hidden="true"></span>
         <p class="kicker">Profiles</p>
         <h2 id="find-title">Find Blank</h2>
         <p class="lede">Public pages for Blank.</p>
@@ -264,6 +268,19 @@
       </div>
     </section>
   </main>
+
+  <div class="dc-court wrap" aria-hidden="true">
+    <div class="dc-court-pieces">
+      <img class="dc-piece dc-piece--rook" src="/assets/dragon-court/chess-rook.webp" alt="" width="184" height="371" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--knight" src="/assets/dragon-court/chess-knight.webp" alt="" width="182" height="385" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--bishop" src="/assets/dragon-court/chess-bishop.webp" alt="" width="171" height="428" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--queen" src="/assets/dragon-court/chess-queen.webp" alt="" width="183" height="454" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--king" src="/assets/dragon-court/chess-king.webp" alt="" width="194" height="499" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--bishop" src="/assets/dragon-court/chess-bishop.webp" alt="" width="171" height="428" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--knight" src="/assets/dragon-court/chess-knight.webp" alt="" width="182" height="385" loading="lazy" decoding="async">
+      <img class="dc-piece dc-piece--rook" src="/assets/dragon-court/chess-rook.webp" alt="" width="184" height="371" loading="lazy" decoding="async">
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="wrap footer-in">

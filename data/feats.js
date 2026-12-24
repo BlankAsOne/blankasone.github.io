@@ -5,6 +5,11 @@
    VERIFIED ONLY. An entry shows in the Hall only when "verified" is true AND every
    required field is filled AND it has at least one proof image. Anything else is skipped.
 
+   IN PROGRESS. An entry with "status": "in-progress" is listed as a greyed-out cover with
+   golden water filled to its completion level (no proof needed yet). It is not counted as a
+   verified feat. Required: id, game, feat, date, platform, stats, progress (0-100).
+   Optional: progressLabel (e.g. "10 / 15 trophies"), progressDone, progressTotal, cover, tags, details.
+
    To add a verified game:
      1. Save its portrait cover art (2:3, e.g. 600x900) as assets/covers/<id>-<slug>.jpg
      2. Save the proof screenshots in assets/proofs/
@@ -70,6 +75,27 @@ window.BLANK_HALL = {
           "height": 770
         }
       ]
+    },
+    {
+      "id": "002",
+      "status": "in-progress",
+      "progress": 66.6667,
+      "progressDone": 10,
+      "progressTotal": 15,
+      "progressLabel": "10 / 15 trophies",
+      "game": "BLOODSTAINED: CURSE OF THE MOON",
+      "feat": "All 15 trophies",
+      "date": "2026-12-22",
+      "platform": "PS Vita",
+      "stats": "10 of 15 trophies unlocked (67%), Run 3 in progress",
+      "tags": ["Trophy hunt"],
+      "details": "Blank is working toward every trophy on PS Vita. 10 of 15 trophies are unlocked so far, and Run 3 is underway.",
+      "cover": {
+        "src": "assets/covers/002-bloodstained-curse-of-the-moon.jpg",
+        "alt": "BLOODSTAINED: CURSE OF THE MOON cover art.",
+        "width": 600,
+        "height": 900
+      }
     }
   ]
 };

@@ -24,6 +24,53 @@
       src.indexOf("..") === -1;
   }
 
+  /* In progress: a game Blank is still working toward. Listed as a greyed-out cover
+     with golden water already filled to its completion level. Never counted as verified. */
+  function isInProgress(feat) {
+    return !!feat && typeof feat === "object" && (feat.status === "in-progress" || feat.inProgress === true);
+  }
+
+  function isListedProgress(feat) {
+    if (!isInProgress(feat)) return false;
+    var need = ["id", "game", "feat", "date", "platform", "stats"];
+    for (var i = 0; i < need.length; i += 1) {
+      if (!filled(feat[need[i]])) return false;
+    }
+    if (!/^[A-Za-z0-9_-]+$/.test(feat.id)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(feat.date)) return false;
+    return typeof feat.progress === "number" && isFinite(feat.progress);
+  }
+
+  function progressOf(feat) {
+    var p = Number(feat && feat.progress);
+    if (!isFinite(p)) p = 0;
+    return Math.round(Math.max(0, Math.min(100, p)) * 100) / 100;
+  }
+
+  function progressShort(feat) {
+    if (typeof feat.progressDone === "number" && typeof feat.progressTotal === "number") {
+      return feat.progressDone + " / " + feat.progressTotal;
+    }
+    return Math.round(progressOf(feat)) + "%";
+  }
+
+  function progressText(feat) {
+    var pct = Math.round(progressOf(feat)) + "%";
+    return filled(feat.progressLabel) ? feat.progressLabel.trim() + " \u00b7 " + pct : pct;
+  }
+
+  /* Golden flowing water, already sitting at the completion level (never rises). */
+  function waterNode(feat) {
+    var water = el("span", "gold-water");
+    water.setAttribute("aria-hidden", "true");
+    water.style.setProperty("--fill", progressOf(feat) + "%");
+    water.append(el("span", "gold-wave gold-wave--back"));
+    water.append(el("span", "gold-wave gold-wave--front"));
+    water.append(el("span", "gold-water-body"));
+    water.append(el("span", "gold-water-caustic"));
+    return water;
+  }
+
   function isVerified(feat) {
     if (!feat || typeof feat !== "object") return false;
     if (feat.verified !== true) return false;
@@ -175,14 +222,23 @@
     button.type = "button";
     button.id = "feat-" + feat.id;
     button.setAttribute("aria-haspopup", "dialog");
-    button.setAttribute("aria-label", feat.game + ". " + feat.feat + ". Verified. Open feat.");
+    var prog = isInProgress(feat);
+    button.setAttribute("aria-label", prog
+      ? feat.game + ". In progress, " + progressText(feat) + ". Open details."
+      : feat.game + ". " + feat.feat + ". Verified. Open feat.");
+    if (prog) button.classList.add("is-in-progress");
     var art = el("span", "lib-art");
     art.append(coverNode(feat, "lib-cover"));
-    art.append(el("span", "lib-badge", "Verified"));
+    if (prog) {
+      art.append(waterNode(feat));
+      art.append(el("span", "lib-badge lib-badge-progress", progressShort(feat)));
+    } else {
+      art.append(el("span", "lib-badge", "Verified"));
+    }
     button.append(art);
     var meta = el("span", "lib-meta");
     meta.append(el("span", "lib-title", feat.game));
-    meta.append(el("span", "lib-feat", feat.feat));
+    meta.append(el("span", "lib-feat", prog ? "In progress \u00b7 " + (filled(feat.progressLabel) ? feat.progressLabel.trim() : Math.round(progressOf(feat)) + "%") : feat.feat));
     art.append(el("span", "lib-sheen"));
     button.append(meta);
     button.addEventListener("click", function () { openFeat(feat, button); });
@@ -250,14 +306,24 @@
     featOpener = opener || null;
     featBody.replaceChildren();
 
+    var prog = isInProgress(feat);
     var layout = el("div", "fv-layout");
     var side = el("div", "fv-side");
-    side.append(coverNode(feat, "fv-cover"));
+    if (prog) {
+      var holder = el("div", "fv-cover-wrap is-in-progress");
+      holder.append(coverNode(feat, "fv-cover"));
+      holder.append(waterNode(feat));
+      holder.append(el("span", "lib-badge lib-badge-progress", progressShort(feat)));
+      side.append(holder);
+    } else {
+      side.append(coverNode(feat, "fv-cover"));
+    }
     layout.append(side);
 
     var main = el("div", "fv-main");
     var chips = el("div", "fv-chips");
-    chips.append(el("span", "fv-chip fv-chip-verified", "Verified"));
+    if (prog) chips.append(el("span", "fv-chip fv-chip-progress", "In Progress"));
+    else chips.append(el("span", "fv-chip fv-chip-verified", "Verified"));
     chips.append(el("span", "fv-chip", feat.platform));
     if (Array.isArray(feat.tags)) {
       feat.tags.forEach(function (tag) {
@@ -270,14 +336,20 @@
     title.id = "feat-view-title";
     main.append(title);
 
-    main.append(el("p", "lbl", "Feat"));
+    main.append(el("p", "lbl", prog ? "Goal" : "Feat"));
     main.append(el("p", "fv-feat", feat.feat));
     if (filled(feat.details)) main.append(el("p", "fv-details", feat.details.trim()));
 
     var facts = el("dl", "facts fv-facts");
-    fact(facts, "Date", formatWhen(feat.date, feat.time), feat.date);
-    fact(facts, "Platform", feat.platform);
-    fact(facts, "Stats", feat.stats);
+    if (prog) {
+      fact(facts, "Progress", progressText(feat));
+      fact(facts, "Platform", feat.platform);
+      fact(facts, "Stats", feat.stats);
+    } else {
+      fact(facts, "Date", formatWhen(feat.date, feat.time), feat.date);
+      fact(facts, "Platform", feat.platform);
+      fact(facts, "Stats", feat.stats);
+    }
     if (filled(feat.verifiedOn) && /^\d{4}-\d{2}-\d{2}$/.test(feat.verifiedOn)) {
       fact(facts, "Verified on", formatDate(feat.verifiedOn), feat.verifiedOn);
     }
@@ -285,27 +357,35 @@
     fact(facts, "Entry", "#" + feat.id);
     main.append(facts);
 
-    var proofs = el("div", "fv-proofs");
-    proofs.append(el("p", "lbl", "Proof (" + feat.proofs.length + ")"));
-    var strip = el("div", "fv-proof-grid");
-    feat.proofs.forEach(function (proof, index) {
-      var b = el("button", "proof fv-proof");
-      b.type = "button";
-      b.setAttribute("aria-haspopup", "dialog");
-      var img = document.createElement("img");
-      img.src = proof.src;
-      img.alt = proof.alt.trim();
-      img.loading = "lazy";
-      img.decoding = "async";
-      if (typeof proof.width === "number") img.width = proof.width;
-      if (typeof proof.height === "number") img.height = proof.height;
-      b.append(img);
-      b.append(el("span", "proof-view", "View proof " + (index + 1) + " of " + feat.proofs.length));
-      b.addEventListener("click", function () { openLightbox(feat, index); });
-      strip.append(b);
-    });
-    proofs.append(strip);
-    main.append(proofs);
+    /* Proofs: every proof image stacked full-width, one after another, so the
+       whole set is read by scrolling straight down. Clicking one still opens it full size. */
+    var proofList = Array.isArray(feat.proofs) ? feat.proofs : [];
+    if (proofList.length) {
+      var proofs = el("div", "fv-proofs");
+      proofs.append(el("p", "lbl", "Proof (" + proofList.length + ")"));
+      var strip = el("div", "fv-proof-stack");
+      proofList.forEach(function (proof, index) {
+        var fig = el("figure", "fv-proof-item");
+        var b = el("button", "proof fv-proof");
+        b.type = "button";
+        b.setAttribute("aria-haspopup", "dialog");
+        b.setAttribute("aria-label", "Open proof " + (index + 1) + " of " + proofList.length + " full size");
+        var img = document.createElement("img");
+        img.src = proof.src;
+        img.alt = proof.alt.trim();
+        img.loading = index === 0 ? "eager" : "lazy";
+        img.decoding = "async";
+        if (typeof proof.width === "number") img.width = proof.width;
+        if (typeof proof.height === "number") img.height = proof.height;
+        b.append(img);
+        fig.append(b);
+        fig.append(el("figcaption", "fv-proof-caption", "Proof " + (index + 1) + " of " + proofList.length));
+        b.addEventListener("click", function () { openLightbox(feat, index); });
+        strip.append(fig);
+      });
+      proofs.append(strip);
+      main.append(proofs);
+    }
 
     layout.append(main);
     featBody.append(layout);
@@ -431,7 +511,7 @@
 
     var seen = Object.create(null);
     data.feats.forEach(function (feat) {
-      if (!isVerified(feat) || seen[feat.id]) {
+      if (!(isVerified(feat) || isListedProgress(feat)) || seen[feat.id]) {
         if (window.console && console.warn) {
           console.warn("Skipping unverified or incomplete Hall of Feats entry", feat && feat.id ? feat.id : "");
         }
@@ -443,10 +523,12 @@
     state.feats.sort(byTitle);
 
     if (count) {
-      var games = state.feats.length;
+      var games = state.feats.filter(function (f) { return !isInProgress(f); }).length;
+      var doing = state.feats.length - games;
       count.textContent = games === 0
         ? "0 verified feats."
         : games + (games === 1 ? " verified game." : " verified games.");
+      if (doing) count.textContent += " " + doing + " in progress.";
     }
 
     renderFilters(bar);

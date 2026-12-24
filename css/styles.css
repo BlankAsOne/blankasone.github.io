@@ -1377,3 +1377,172 @@ button.lib-tile {
     display: none;
   }
 }
+
+/* ---------- In progress: greyed-out cover + golden water already at the completion level ---------- */
+.lib-tile.is-in-progress .lib-cover,
+.fv-cover-wrap.is-in-progress .fv-cover {
+  filter: grayscale(1) contrast(0.92) brightness(0.82);
+}
+
+.fv-cover-wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 2px solid rgba(231, 197, 106, 0.6);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  background: #13121a;
+}
+
+.fv-cover-wrap .fv-cover {
+  border: 0;
+  box-shadow: none;
+}
+
+/* The water block is the filled height plus the wave band above the surface.
+   No transform or transition: it is already at --fill on first paint. */
+.gold-water {
+  --fill: 0%;
+  --wave-h: 12px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--fill) + var(--wave-h));
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.gold-water-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--wave-h);
+  bottom: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 226, 140, 0.62) 0%, rgba(231, 197, 106, 0.58) 18%, rgba(196, 146, 48, 0.66) 60%, rgba(140, 96, 22, 0.74) 100%);
+  box-shadow: inset 0 14px 22px -14px rgba(255, 248, 214, 0.95), inset 0 -30px 40px -30px rgba(60, 36, 4, 0.8);
+}
+
+.gold-water-caustic {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: var(--wave-h);
+  bottom: 0;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 244, 200, 0) 0 14px, rgba(255, 244, 200, 0.16) 18px 22px, rgba(255, 244, 200, 0) 26px 40px),
+    repeating-linear-gradient(65deg, rgba(255, 236, 170, 0) 0 22px, rgba(255, 250, 225, 0.1) 26px 30px, rgba(255, 236, 170, 0) 34px 56px);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  animation: gold-caustic-drift 7s ease-in-out infinite alternate;
+}
+
+.gold-wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: var(--wave-h);
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+}
+
+.gold-wave--front {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 25 1 75 19 100 10 C 125 1 175 19 200 10 L200 20 L0 20 Z' fill='rgba(236,203,112,0.78)'/%3E%3Cpath d='M0 10 C 25 1 75 19 100 10 C 125 1 175 19 200 10' fill='none' stroke='rgba(255,246,214,0.95)' stroke-width='1.6'/%3E%3C/svg%3E");
+  animation: gold-wave-slide 3.4s linear infinite;
+}
+
+.gold-wave--back {
+  top: -1px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 25 19 75 1 100 10 C 125 19 175 1 200 10 L200 20 L0 20 Z' fill='rgba(255,224,140,0.45)'/%3E%3Cpath d='M0 10 C 25 19 75 1 100 10 C 125 19 175 1 200 10' fill='none' stroke='rgba(255,236,180,0.55)' stroke-width='1.2'/%3E%3C/svg%3E");
+  animation: gold-wave-slide-back 5.2s linear infinite;
+}
+
+@keyframes gold-wave-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes gold-wave-slide-back {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes gold-caustic-drift {
+  from { transform: translate3d(-3%, 0, 0); }
+  to { transform: translate3d(3%, -2%, 0); }
+}
+
+.lib-sheen {
+  z-index: 2;
+}
+
+.lib-badge {
+  z-index: 3;
+}
+
+/* Progress badge sits at the top, clear of the golden water below. */
+.lib-badge-progress {
+  top: 0.45rem;
+  bottom: auto;
+  background: rgba(11, 10, 16, 0.88);
+  border-color: #e7c56a;
+  color: #f6e2a8;
+  letter-spacing: 0.1em;
+}
+
+.fv-cover-wrap .lib-badge-progress {
+  position: absolute;
+  left: 0.55rem;
+  font-size: 0.72rem;
+}
+
+.fv-chip-progress {
+  color: #f6e2a8;
+  border-color: #e7c56a;
+  background: rgba(231, 197, 106, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-wave--front,
+  .gold-wave--back,
+  .gold-water-caustic {
+    animation: none;
+  }
+}
+
+/* ---------- Proofs: stacked full-width, scroll straight down through all of them ---------- */
+.fv-proof-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.fv-proof-item {
+  margin: 0;
+}
+
+.fv-proof-stack .fv-proof {
+  margin-top: 0;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.fv-proof-stack .fv-proof img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.fv-proof-caption {
+  margin-top: 0.35rem;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

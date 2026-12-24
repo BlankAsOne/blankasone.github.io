@@ -68,6 +68,7 @@
     water.append(el("span", "gold-wave gold-wave--front"));
     water.append(el("span", "gold-water-body"));
     water.append(el("span", "gold-water-caustic"));
+    water.append(el("span", "gold-water-pct", Math.round(progressOf(feat)) + "%"));
     return water;
   }
 

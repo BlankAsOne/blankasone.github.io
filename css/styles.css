@@ -378,9 +378,6 @@ h1 {
   display: block;
   width: min(230px, 62vw);
   height: auto;
-  filter: drop-shadow(0 0 28px rgba(75, 31, 168, 0.45));
-  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 64%, transparent 84%);
-  mask-image: radial-gradient(ellipse at 50% 46%, #000 64%, transparent 84%);
 }
 
 .hud {
@@ -1510,6 +1507,31 @@ button.lib-tile {
   .gold-water-caustic {
     animation: none;
   }
+}
+
+/* Completion percentage, centred inside the golden water itself. */
+.gold-water-pct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--wave-h);
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 7.5vw, 2.1rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #1d1203;
+  text-shadow: 0 1px 0 rgba(255, 244, 205, 0.7), 0 0 10px rgba(255, 236, 170, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.fv-cover-wrap .gold-water-pct {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
 }
 
 /* ---------- Proofs: stacked full-width, scroll straight down through all of them ---------- */

@@ -182,7 +182,67 @@
   }
 
   /* ---------- Library ---------- */
-  var state = { feats: [], filter: "ALL", letters: {} };
+  var state = { feats: [], filter: "ALL", letters: {}, sort: "az" };
+
+  var SORTS = [
+    { key: "az", label: "A\u2013Z", name: "A to Z" },
+    { key: "newest", label: "Newest", name: "newest first" },
+    { key: "oldest", label: "Oldest", name: "oldest first" }
+  ];
+
+  /* Chronological key: entry number (#001, #002, ...) is the order entries were added.
+     Non-numeric ids fall back to the entry date, then the id text. */
+  function entryNumber(feat) {
+    var id = String(feat && feat.id || "").trim();
+    return /^\d+$/.test(id) ? parseInt(id, 10) : null;
+  }
+
+  function byAdded(a, b) {
+    var na = entryNumber(a), nb = entryNumber(b);
+    if (na !== null && nb !== null && na !== nb) return na - nb;
+    var da = typeof a.date === "string" ? a.date : "";
+    var db = typeof b.date === "string" ? b.date : "";
+    if (da !== db) return da < db ? -1 : 1;
+    return String(a.id).localeCompare(String(b.id), "en", { numeric: true });
+  }
+
+  function sortedList(list) {
+    var out = list.slice();
+    if (state.sort === "newest") out.sort(function (a, b) { return -byAdded(a, b) || byTitle(a, b); });
+    else if (state.sort === "oldest") out.sort(function (a, b) { return byAdded(a, b) || byTitle(a, b); });
+    else out.sort(byTitle);
+    return out;
+  }
+
+  function sortName() {
+    for (var i = 0; i < SORTS.length; i += 1) if (SORTS[i].key === state.sort) return SORTS[i].name;
+    return "A to Z";
+  }
+
+  function renderSort(bar) {
+    bar.replaceChildren();
+    bar.append(el("span", "lib-sort-label", "Sort"));
+    var group = el("span", "lib-sort-options");
+    SORTS.forEach(function (opt) {
+      var button = el("button", "lib-sort-btn", opt.label);
+      button.type = "button";
+      button.dataset.sort = opt.key;
+      var selected = state.sort === opt.key;
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+      button.setAttribute("aria-label", "Sort " + opt.name);
+      if (selected) button.classList.add("is-selected");
+      button.addEventListener("click", function () {
+        if (state.sort === opt.key) return;
+        state.sort = opt.key;
+        renderSort(bar);
+        renderGrid();
+        var again = bar.querySelector('[data-sort="' + opt.key + '"]');
+        if (again) again.focus({ preventScroll: true });
+      });
+      group.append(button);
+    });
+    bar.append(group);
+  }
 
   function renderFilters(bar) {
     bar.replaceChildren();
@@ -271,16 +331,16 @@
       grid.append(empty);
       return;
     }
-    var list = state.feats.filter(function (feat) {
+    var list = sortedList(state.feats.filter(function (feat) {
       return state.filter === "ALL" || letterOf(feat.game) === state.filter;
-    });
+    }));
     var shelf2 = el("div", "lib-shelf");
     list.forEach(function (feat) { shelf2.append(tile(feat)); });
     grid.append(shelf2);
     var status = el("p", "vh");
     status.setAttribute("aria-live", "polite");
     status.textContent = list.length + (list.length === 1 ? " game" : " games") +
-      (state.filter === "ALL" ? "" : " under " + state.filter) + ", A to Z.";
+      (state.filter === "ALL" ? "" : " under " + state.filter) + ", " + sortName() + ".";
     grid.append(status);
   }
 
@@ -532,6 +592,8 @@
       if (doing) count.textContent += " " + doing + " in progress.";
     }
 
+    var sortBar = document.getElementById("hall-sort");
+    if (sortBar) renderSort(sortBar);
     renderFilters(bar);
     renderGrid();
 

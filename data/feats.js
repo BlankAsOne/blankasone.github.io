@@ -17,6 +17,8 @@
      4. Reload index.html: the cover appears in its A-Z spot and its letter lights up.
 
    Required: id, verified, game, feat, date, time, platform, stats, proofs[]
+   Optional: trophies [{type, earned, total}] renders an ordered list in the feat view.
+             statsInTrophyList: true hides the Stats field when the trophy list replaces it.
    Optional: member (clan member who cleared or is clearing it: "「　」" for Blank, or
              "Blank <Alias>" for recruits; clearedBy is accepted as an alias; missing means "「　」"),
              cover {src, alt, width, height} (a styled title capsule is drawn if missing),
@@ -36,6 +38,9 @@ window.BLANK_HALL = {
       "time": "6:28 PM ET",
       "platform": "Steam (PC)",
       "stats": "543 hours played",
+      "trophies": [
+        {"type": "Steam achievements", "earned": 37, "total": 37}
+      ],
       "tags": ["Full clear", "100% achievements"],
       "proofType": "Steam achievements page screenshots",
       "verifiedOn": "2026-12-13",
@@ -88,7 +93,12 @@ window.BLANK_HALL = {
       "date": "2026-12-25",
       "time": "10:08 PM ET",
       "platform": "PS Vita",
-      "stats": "All 15 trophies unlocked (100%): 5 silver, 10 bronze",
+      "stats": "All 15 trophies unlocked (100%)",
+      "statsInTrophyList": true,
+      "trophies": [
+        {"type": "Silver", "earned": 5, "total": 5},
+        {"type": "Bronze", "earned": 10, "total": 10}
+      ],
       "tags": ["Full clear", "100% trophies"],
       "proofType": "PS Vita trophy screenshots",
       "verifiedOn": "2026-12-25",
@@ -147,6 +157,12 @@ window.BLANK_HALL = {
       "time": "9:49 AM ET",
       "platform": "PS Vita",
       "stats": "Refined Mode,\nSweet difficulty",
+      "trophies": [
+        {"type": "Platinum", "earned": 0, "total": 1},
+        {"type": "Gold", "earned": 0, "total": 4},
+        {"type": "Silver", "earned": 0, "total": 3},
+        {"type": "Bronze", "earned": 2, "total": 40}
+      ],
       "tags": ["Trophy hunt"],
       "details": "Working toward the Platinum, all 48 trophies offline. Valkyrie and Area Master were unlocked on Dec 26, 2026 in Refined Mode on Sweet difficulty.",
       "cover": {

@@ -476,13 +476,87 @@
     if (dateAttr) {
       var t = document.createElement("time");
       t.dateTime = dateAttr;
-      t.textContent = value;
+      var split = String(value).match(/^(.*\d{4},) (.+)$/);
+      if (split) {
+        t.append(el("span", "fv-date-part", split[1]), document.createTextNode(" "), el("span", "fv-date-part", split[2]));
+      } else {
+        t.textContent = value;
+      }
       dd.append(t);
     } else {
-      dd.textContent = value;
+      /* Keep numbers attached to their units and trophy types. */
+      var text = String(value);
+      var pattern = /\d+(?:\s*\/\s*\d+)?%?(?:[  ]+(?:trophies|trophy|achievements|achievement|hours|platinum|gold|silver|bronze)\b)?/gi;
+      var last = 0;
+      text.replace(pattern, function (match, offset) {
+        dd.append(document.createTextNode(text.slice(last, offset)));
+        dd.append(el("span", "fv-nowrap", match));
+        last = offset + match.length;
+        return match;
+      });
+      dd.append(document.createTextNode(text.slice(last)));
     }
     pair.append(dd);
     list.append(pair);
+  }
+
+  var TROPHY_ORDER = ["platinum", "gold", "silver", "bronze"];
+
+  function trophyList(feat) {
+    if (!Array.isArray(feat.trophies)) return null;
+    var rows = feat.trophies.filter(function (t) {
+      return t && filled(t.type) && typeof t.earned === "number" && isFinite(t.earned) &&
+        typeof t.total === "number" && isFinite(t.total);
+    });
+    if (!rows.length) return null;
+    var rank = function (t) {
+      var i = TROPHY_ORDER.indexOf(t.type.trim().toLowerCase());
+      return i < 0 ? TROPHY_ORDER.length : i;
+    };
+    rows = rows.slice().sort(function (a, b) { return rank(a) - rank(b); });
+
+    var achievements = rows.every(function (t) { return /achievement/i.test(t.type); });
+    var section = el("section", "fv-trophies");
+    var heading = achievements ? "Achievements" : "Trophies";
+    section.setAttribute("aria-label", heading);
+    var head = el("div", "fv-trophies-head");
+    head.append(el("p", "lbl", heading), el("p", "lbl", "Unlocked"));
+    section.append(head);
+
+    var list = el("ul", "fv-trophy-list");
+    var earned = 0, total = 0;
+    function row(name, count, tier) {
+      var li = el("li", "fv-trophy-row fv-trophy--" + tier);
+      var left = el("span", "fv-trophy-name");
+      if (tier !== "total") {
+        var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("class", "fv-trophy-icon");
+        icon.setAttribute("aria-hidden", "true");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", tier === "achievement"
+          ? "M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"
+          : "M7 3h10v3h4v3c0 3.3-2.2 5.6-5.4 6.2A5.5 5.5 0 0 1 13 17.8V20h4v2H7v-2h4v-2.2a5.5 5.5 0 0 1-2.6-2.6C5.2 14.6 3 12.3 3 9V6h4V3zm0 5H5v1c0 1.8.9 3.2 2.3 3.9A9 9 0 0 1 7 11V8zm10 0v3c0 .7-.1 1.3-.3 1.9C18.1 12.2 19 10.8 19 9V8h-2z");
+        icon.append(path);
+        left.append(icon);
+      }
+      left.append(el("span", null, name));
+      var leader = el("span", "fv-trophy-leader");
+      leader.setAttribute("aria-hidden", "true");
+      var value = el("span", "fv-trophy-count", count);
+      li.append(left, leader, value);
+      return li;
+    }
+    rows.forEach(function (t) {
+      var key = t.type.trim().toLowerCase();
+      var tier = TROPHY_ORDER.indexOf(key) >= 0 ? key : "achievement";
+      earned += t.earned;
+      total += t.total;
+      list.append(row(t.type.trim(), t.earned + " / " + t.total, tier));
+    });
+    if (rows.length > 1) list.append(row("Total", earned + " / " + total, "total"));
+    section.append(list);
+    return section;
   }
 
   function openFeat(feat, opener) {
@@ -537,15 +611,18 @@
     main.append(el("p", "fv-feat", feat.feat));
     if (filled(feat.details)) main.append(el("p", "fv-details", feat.details.trim()));
 
+    var trophies = trophyList(feat);
+    if (trophies) main.append(trophies);
+    var showStats = !(trophies && feat.statsInTrophyList === true);
     var facts = el("dl", "facts fv-facts");
     if (prog) {
       fact(facts, "Progress", progressText(feat));
       fact(facts, "Platform", feat.platform);
-      fact(facts, "Stats", feat.stats);
+      if (showStats) fact(facts, "Stats", feat.stats);
     } else {
       fact(facts, "Date", formatWhen(feat.date, feat.time), feat.date);
       fact(facts, "Platform", feat.platform);
-      fact(facts, "Stats", feat.stats);
+      if (showStats) fact(facts, "Stats", feat.stats);
     }
     if (filled(feat.verifiedOn) && /^\d{4}-\d{2}-\d{2}$/.test(feat.verifiedOn)) {
       fact(facts, "Verified on", formatDate(feat.verifiedOn), feat.verifiedOn);

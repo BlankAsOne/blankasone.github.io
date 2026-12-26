@@ -1638,3 +1638,131 @@ button.lib-tile {
     font-size: 0.74rem;
   }
 }
+
+/* ---------- Hall of Feats: clan member attribution + member filter ---------- */
+.lib-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.55rem;
+}
+
+.lib-tools .lib-sort {
+  margin: 0 0 0 auto;
+}
+
+.lib-member {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.lib-member-options {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.lib-member-name {
+  display: block;
+  padding: 0 0.1rem;
+  color: #f6e2a8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.lib-member-name::before {
+  content: "";
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-right: 0.38rem;
+  vertical-align: 0.05em;
+  background: #3ecf8e;
+  box-shadow: 0 0 0 1px rgba(231, 197, 106, 0.55);
+}
+
+.feat-view-member {
+  margin: 0 0 0 auto;
+  padding-left: 0.8rem;
+  border-left: 1px solid rgba(231, 197, 106, 0.45);
+  min-width: 0;
+  color: #f6e2a8;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+
+.feat-view-member:empty {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .lib-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lib-member,
+  .lib-tools .lib-sort {
+    justify-content: space-between;
+    margin: 0;
+    width: 100%;
+  }
+
+  .lib-member-name {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  .feat-view-member {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+.feat-view-kicker {
+  white-space: nowrap;
+  flex: none;
+}
+
+.feat-view-member {
+  flex: 0 1 auto;
+  min-width: min-content;
+}
+
+
+/* Narrow phones: keep the Close button inside the modal once the member name is in the header. */
+@media (max-width: 359px) {
+  .feat-view-head {
+    gap: 0.45rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .feat-view-kicker {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .feat-view-head .lightbox-close {
+    padding: 0 0.55rem;
+    letter-spacing: 0.1em;
+  }
+
+  .feat-view-member {
+    padding-left: 0.5rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+  }
+}

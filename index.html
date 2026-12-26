@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261225d">
+  <link rel="stylesheet" href="css/styles.css?v=20261225e">
   <link rel="preload" as="image" href="assets/badge.jpg">
 </head>
 <body>
@@ -120,7 +120,10 @@
         <p class="lede">A feat is added only after it is finished, with proof. That means a full clear, or a rank 1 finish.</p>
         <p class="count" id="feat-count"></p>
         <div class="library">
-          <div class="lib-sort" id="hall-sort" role="group" aria-label="Sort games"></div>
+          <div class="lib-tools">
+            <div class="lib-member" id="hall-member" role="group" aria-label="Filter games by clan member"></div>
+            <div class="lib-sort" id="hall-sort" role="group" aria-label="Sort games"></div>
+          </div>
           <div class="lib-bar" id="hall-letters" role="group" aria-label="Filter games by first letter"></div>
         </div>
         <div id="hall-list">
@@ -278,12 +281,13 @@
   <dialog id="feat-view" class="feat-view" aria-labelledby="feat-view-title">
     <div class="feat-view-head">
       <p class="feat-view-kicker"><span lang="ja" translate="no">「　」</span> Hall of Feats</p>
+      <p class="feat-view-member" id="feat-view-member"></p>
       <button type="button" class="lightbox-close" id="feat-view-close">Close</button>
     </div>
     <div class="feat-view-body" id="feat-view-body"></div>
   </dialog>
 
-  <script src="data/feats.js?v=20261225d"></script>
-  <script src="js/app.js?v=20261223c"></script>
+  <script src="data/feats.js?v=20261225e"></script>
+  <script src="js/app.js?v=20261225e"></script>
 </body>
 </html>

@@ -17,7 +17,9 @@
      4. Reload index.html: the cover appears in its A-Z spot and its letter lights up.
 
    Required: id, verified, game, feat, date, time, platform, stats, proofs[]
-   Optional: cover {src, alt, width, height} (a styled title capsule is drawn if missing),
+   Optional: member (clan member who cleared or is clearing it, e.g. "Blank" or "Blank <Alias>";
+             clearedBy is accepted as an alias; missing means "Blank"),
+             cover {src, alt, width, height} (a styled title capsule is drawn if missing),
              tags[] (category chips, e.g. "100% completion"), proofType, verifiedOn (YYYY-MM-DD),
              details (one or two sentences shown in the feat view).
    Image src values must start with assets/ and must not contain "..".
@@ -26,6 +28,7 @@ window.BLANK_HALL = {
   "feats": [
     {
       "id": "001",
+      "member": "Blank",
       "verified": true,
       "game": "ELDEN RING NIGHTREIGN",
       "feat": "100% achievements (37/37)",
@@ -78,6 +81,7 @@ window.BLANK_HALL = {
     },
     {
       "id": "002",
+      "member": "Blank",
       "status": "in-progress",
       "progress": 93.3333,
       "progressDone": 14,

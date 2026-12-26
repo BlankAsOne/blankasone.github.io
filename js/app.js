@@ -182,7 +182,39 @@
   }
 
   /* ---------- Library ---------- */
-  var state = { feats: [], filter: "ALL", letters: {}, sort: "az" };
+  var state = { feats: [], filter: "ALL", letters: {}, sort: "az", member: "ALL" };
+
+  /* Clan member who cleared (or is clearing) the feat. "member" is the field name;
+     "clearedBy" is accepted as an alias. Entries without either belong to Blank. */
+  function memberOf(feat) {
+    if (feat && filled(feat.member)) return feat.member.trim();
+    if (feat && filled(feat.clearedBy)) return feat.clearedBy.trim();
+    return "Blank";
+  }
+
+  function memberList() {
+    var seen = Object.create(null);
+    var names = [];
+    state.feats.forEach(function (feat) {
+      var m = memberOf(feat);
+      var key = m.toLowerCase();
+      if (!seen[key]) { seen[key] = true; names.push(m); }
+    });
+    names.sort(function (a, b) {
+      if (a === "Blank" && b !== "Blank") return -1;
+      if (b === "Blank" && a !== "Blank") return 1;
+      return a.localeCompare(b, "en", { sensitivity: "base" });
+    });
+    return names;
+  }
+
+  function inMember(feat) {
+    return state.member === "ALL" || memberOf(feat).toLowerCase() === state.member.toLowerCase();
+  }
+
+  function memberScope() {
+    return state.feats.filter(inMember);
+  }
 
   var SORTS = [
     { key: "az", label: "A\u2013Z", name: "A to Z" },
@@ -244,16 +276,51 @@
     bar.append(group);
   }
 
+  function renderMembers(bar) {
+    bar.replaceChildren();
+    bar.append(el("span", "lib-sort-label", "Member"));
+    var group = el("span", "lib-sort-options lib-member-options");
+    var options = [{ key: "ALL", label: "All Members" }].concat(memberList().map(function (name) {
+      return { key: name, label: name };
+    }));
+    options.forEach(function (opt) {
+      var button = el("button", "lib-sort-btn", opt.label);
+      button.type = "button";
+      button.dataset.member = opt.key;
+      var selected = state.member.toLowerCase() === opt.key.toLowerCase();
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+      button.setAttribute("aria-label", opt.key === "ALL" ? "Show all clan members" : "Show feats by " + opt.label);
+      if (selected) button.classList.add("is-selected");
+      button.addEventListener("click", function () {
+        if (state.member === opt.key) return;
+        state.member = opt.key;
+        /* If the chosen letter has no games for this member, fall back to All. */
+        if (state.filter !== "ALL" && !memberScope().some(function (f) { return letterOf(f.game) === state.filter; })) {
+          state.filter = "ALL";
+        }
+        renderMembers(bar);
+        var letters = document.getElementById("hall-letters");
+        if (letters) renderFilters(letters);
+        renderGrid();
+        var again = bar.querySelector('[data-member="' + opt.key.replace(/"/g, "") + '"]');
+        if (again) again.focus({ preventScroll: true });
+      });
+      group.append(button);
+    });
+    bar.append(group);
+  }
+
   function renderFilters(bar) {
     bar.replaceChildren();
     var counts = {};
-    state.feats.forEach(function (feat) {
+    var scope = memberScope();
+    scope.forEach(function (feat) {
       var l = letterOf(feat.game);
       counts[l] = (counts[l] || 0) + 1;
     });
     var keys = ["ALL"].concat(counts["#"] ? ["#"] : [], LETTERS);
     keys.forEach(function (key) {
-      var active = key === "ALL" ? state.feats.length > 0 : !!counts[key];
+      var active = key === "ALL" ? scope.length > 0 : !!counts[key];
       var button = el("button", "lib-letter", key === "ALL" ? "All" : key);
       button.type = "button";
       button.dataset.letter = key;
@@ -264,7 +331,7 @@
         button.disabled = true;
         button.setAttribute("aria-label", (key === "ALL" ? "All games" : "Games starting with " + key) + ": none yet");
       } else {
-        var n = key === "ALL" ? state.feats.length : counts[key];
+        var n = key === "ALL" ? scope.length : counts[key];
         button.setAttribute("aria-label", (key === "ALL" ? "All games" : "Games starting with " + key) + ": " + n);
         button.addEventListener("click", function () {
           state.filter = key;
@@ -285,9 +352,11 @@
     button.setAttribute("aria-haspopup", "dialog");
     var prog = isInProgress(feat);
     button.setAttribute("aria-label", prog
-      ? feat.game + ". In progress, " + progressText(feat) + ". Open details."
-      : feat.game + ". " + feat.feat + ". Verified. Open feat.");
+      ? memberOf(feat) + ". " + feat.game + ". In progress, " + progressText(feat) + ". Open details."
+      : memberOf(feat) + ". " + feat.game + ". " + feat.feat + ". Verified. Open feat.");
     if (prog) button.classList.add("is-in-progress");
+    var who = el("span", "lib-member-name", memberOf(feat));
+    button.append(who);
     var art = el("span", "lib-art");
     art.append(coverNode(feat, "lib-cover"));
     if (prog) {
@@ -331,16 +400,21 @@
       grid.append(empty);
       return;
     }
-    var list = sortedList(state.feats.filter(function (feat) {
+    var list = sortedList(memberScope().filter(function (feat) {
       return state.filter === "ALL" || letterOf(feat.game) === state.filter;
     }));
+    if (!list.length) {
+      grid.append(el("p", "lib-empty-text", "No games for this filter yet."));
+      return;
+    }
     var shelf2 = el("div", "lib-shelf");
     list.forEach(function (feat) { shelf2.append(tile(feat)); });
     grid.append(shelf2);
     var status = el("p", "vh");
     status.setAttribute("aria-live", "polite");
     status.textContent = list.length + (list.length === 1 ? " game" : " games") +
-      (state.filter === "ALL" ? "" : " under " + state.filter) + ", " + sortName() + ".";
+      (state.filter === "ALL" ? "" : " under " + state.filter) +
+      (state.member === "ALL" ? "" : " by " + state.member) + ", " + sortName() + ".";
     grid.append(status);
   }
 
@@ -366,6 +440,8 @@
   function openFeat(feat, opener) {
     featOpener = opener || null;
     featBody.replaceChildren();
+    var memberHead = document.getElementById("feat-view-member");
+    if (memberHead) memberHead.textContent = memberOf(feat);
 
     var prog = isInProgress(feat);
     var layout = el("div", "fv-layout");
@@ -594,6 +670,8 @@
 
     var sortBar = document.getElementById("hall-sort");
     if (sortBar) renderSort(sortBar);
+    var memberBar = document.getElementById("hall-member");
+    if (memberBar) renderMembers(memberBar);
     renderFilters(bar);
     renderGrid();
 

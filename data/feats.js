@@ -82,24 +82,55 @@ window.BLANK_HALL = {
     {
       "id": "002",
       "member": "Blank",
-      "status": "in-progress",
-      "progress": 93.3333,
-      "progressDone": 14,
-      "progressTotal": 15,
-      "progressLabel": "14 / 15 trophies",
+      "verified": true,
       "game": "BLOODSTAINED: CURSE OF THE MOON",
-      "feat": "All 15 trophies",
+      "feat": "100% trophies (15/15)",
       "date": "2026-12-25",
+      "time": "10:08 PM ET",
       "platform": "PS Vita",
-      "stats": "14 of 15 trophies unlocked (93%), Nightmare's End earned Dec 25, 2026; only That Man, Zangetsu left",
-      "tags": ["Trophy hunt"],
-      "details": "Blank is working toward every trophy on PS Vita. Nightmare's End is complete, bringing the count to 14 of 15 trophies (93%). 1 trophy left: That Man, Zangetsu.",
+      "stats": "All 15 trophies unlocked (100%): 5 silver, 10 bronze",
+      "tags": ["Full clear", "100% trophies"],
+      "proofType": "PS Vita trophy screenshots",
+      "verifiedOn": "2026-12-25",
+      "details": "All 15 PS Vita trophies unlocked. The last two, Nightmare's End and That Man, Zangetsu, were earned Dec 25, 2026.",
       "cover": {
         "src": "assets/covers/002-bloodstained-curse-of-the-moon.jpg",
         "alt": "BLOODSTAINED: CURSE OF THE MOON cover art.",
         "width": 600,
         "height": 900
-      }
+      },
+      "proofs": [
+        {
+          "src": "assets/proofs/002-bloodstained-proof-1.jpg",
+          "alt": "PS Vita trophy overview, proof 1 of 5. Bloodstained: Curse of the Moon is at 100 percent, with 0 platinum, 0 gold, 5 silver and 10 bronze trophies earned, 15 in all.",
+          "width": 960,
+          "height": 544
+        },
+        {
+          "src": "assets/proofs/002-bloodstained-proof-2.jpg",
+          "alt": "PS Vita trophy list for Bloodstained: Curse of the Moon, proof 2 of 5. Nightmare's End, Those Left Behind, Fallen Moon's Requiem and Emperor of Darkness are all earned.",
+          "width": 960,
+          "height": 544
+        },
+        {
+          "src": "assets/proofs/002-bloodstained-proof-3.jpg",
+          "alt": "PS Vita trophy list for Bloodstained: Curse of the Moon, proof 3 of 5. Emperor of Darkness, Blade Gleaming at Sunrise, That Man, Zangetsu and Big Game Hunting! are all earned.",
+          "width": 960,
+          "height": 544
+        },
+        {
+          "src": "assets/proofs/002-bloodstained-proof-4.jpg",
+          "alt": "PS Vita trophy list for Bloodstained: Curse of the Moon, proof 4 of 5. The stage trophies Moonlight Temptation, Frigid Hell, The Brilliant Void and Blasphemy unto Heaven are earned, with Sunder the Night below.",
+          "width": 960,
+          "height": 544
+        },
+        {
+          "src": "assets/proofs/002-bloodstained-proof-5.jpg",
+          "alt": "PS Vita trophy list for Bloodstained: Curse of the Moon, proof 5 of 5. Blasphemy unto Heaven, Sunder the Night, Tragedy of Slaughter, Defiler of Taboos and Cleave the Moon are all earned.",
+          "width": 960,
+          "height": 544
+        }
+      ]
     }
   ]
 };

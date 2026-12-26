@@ -1766,3 +1766,58 @@ button.lib-tile {
     letter-spacing: 0.08em;
   }
 }
+
+/* Blank's player name is the corner-bracket mark. Use the same mark font as the site logo,
+   with no added letter spacing, so the brackets and the ideographic space keep their shape. */
+.lib-member-name.is-blank-mark,
+.feat-view-member.is-blank-mark,
+.lib-sort-btn.is-blank-mark {
+  font-family: var(--mark);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.lib-member-name.is-blank-mark {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.lib-member-name.is-blank-mark::before {
+  vertical-align: 0.12em;
+}
+
+.feat-view-member.is-blank-mark {
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.lib-sort-btn.is-blank-mark {
+  font-size: 1rem;
+  font-weight: 500;
+  padding-left: 0.8rem;
+  padding-right: 0.8rem;
+}
+
+@media (max-width: 560px) {
+  .lib-member-name.is-blank-mark {
+    font-size: 0.9rem;
+  }
+
+  .feat-view-member.is-blank-mark {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .feat-view-member.is-blank-mark {
+    font-size: 1rem;
+  }
+}
+
+/* Hall intro: let the sentence sit on one line on desktop; phones still wrap naturally. */
+#hall .lede {
+  max-width: none;
+}

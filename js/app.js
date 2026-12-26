@@ -185,11 +185,34 @@
   var state = { feats: [], filter: "ALL", letters: {}, sort: "az", member: "ALL" };
 
   /* Clan member who cleared (or is clearing) the feat. "member" is the field name;
-     "clearedBy" is accepted as an alias. Entries without either belong to Blank. */
+     "clearedBy" is accepted as an alias. Entries without either belong to Blank (shown as the mark). */
+  /* Blank's own player name on the Hall: the corner-bracket mark with an ideographic space. */
+  var BLANK_MEMBER = "\u300C\u3000\u300D";
+
+  /* Trim only ASCII whitespace and line breaks, never U+3000, so the mark stays intact. */
+  function trimAscii(value) {
+    return value.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g, "");
+  }
+
+  function normalizeMember(value) {
+    var name = trimAscii(value);
+    /* Legacy "Blank" entries are Blank himself: show the mark. */
+    return name.toLowerCase() === "blank" ? BLANK_MEMBER : name;
+  }
+
+  function isBlankMember(name) {
+    return name === BLANK_MEMBER;
+  }
+
+  /* Readable name for screen readers and status text. */
+  function memberSpoken(name) {
+    return isBlankMember(name) ? "Blank" : name;
+  }
+
   function memberOf(feat) {
-    if (feat && filled(feat.member)) return feat.member.trim();
-    if (feat && filled(feat.clearedBy)) return feat.clearedBy.trim();
-    return "Blank";
+    if (feat && filled(feat.member)) return normalizeMember(feat.member);
+    if (feat && filled(feat.clearedBy)) return normalizeMember(feat.clearedBy);
+    return BLANK_MEMBER;
   }
 
   function memberList() {
@@ -201,8 +224,8 @@
       if (!seen[key]) { seen[key] = true; names.push(m); }
     });
     names.sort(function (a, b) {
-      if (a === "Blank" && b !== "Blank") return -1;
-      if (b === "Blank" && a !== "Blank") return 1;
+      if (isBlankMember(a) && !isBlankMember(b)) return -1;
+      if (isBlankMember(b) && !isBlankMember(a)) return 1;
       return a.localeCompare(b, "en", { sensitivity: "base" });
     });
     return names;
@@ -285,11 +308,16 @@
     }));
     options.forEach(function (opt) {
       var button = el("button", "lib-sort-btn", opt.label);
+      if (isBlankMember(opt.key)) {
+        button.classList.add("is-blank-mark");
+        button.lang = "ja";
+        button.setAttribute("translate", "no");
+      }
       button.type = "button";
       button.dataset.member = opt.key;
       var selected = state.member.toLowerCase() === opt.key.toLowerCase();
       button.setAttribute("aria-pressed", selected ? "true" : "false");
-      button.setAttribute("aria-label", opt.key === "ALL" ? "Show all clan members" : "Show feats by " + opt.label);
+      button.setAttribute("aria-label", opt.key === "ALL" ? "Show all clan members" : "Show feats by " + memberSpoken(opt.label));
       if (selected) button.classList.add("is-selected");
       button.addEventListener("click", function () {
         if (state.member === opt.key) return;
@@ -352,10 +380,15 @@
     button.setAttribute("aria-haspopup", "dialog");
     var prog = isInProgress(feat);
     button.setAttribute("aria-label", prog
-      ? memberOf(feat) + ". " + feat.game + ". In progress, " + progressText(feat) + ". Open details."
-      : memberOf(feat) + ". " + feat.game + ". " + feat.feat + ". Verified. Open feat.");
+      ? memberSpoken(memberOf(feat)) + ". " + feat.game + ". In progress, " + progressText(feat) + ". Open details."
+      : memberSpoken(memberOf(feat)) + ". " + feat.game + ". " + feat.feat + ". Verified. Open feat.");
     if (prog) button.classList.add("is-in-progress");
     var who = el("span", "lib-member-name", memberOf(feat));
+    if (isBlankMember(memberOf(feat))) {
+      who.classList.add("is-blank-mark");
+      who.lang = "ja";
+      who.setAttribute("translate", "no");
+    }
     button.append(who);
     var art = el("span", "lib-art");
     art.append(coverNode(feat, "lib-cover"));
@@ -414,7 +447,7 @@
     status.setAttribute("aria-live", "polite");
     status.textContent = list.length + (list.length === 1 ? " game" : " games") +
       (state.filter === "ALL" ? "" : " under " + state.filter) +
-      (state.member === "ALL" ? "" : " by " + state.member) + ", " + sortName() + ".";
+      (state.member === "ALL" ? "" : " by " + memberSpoken(state.member)) + ", " + sortName() + ".";
     grid.append(status);
   }
 
@@ -441,7 +474,19 @@
     featOpener = opener || null;
     featBody.replaceChildren();
     var memberHead = document.getElementById("feat-view-member");
-    if (memberHead) memberHead.textContent = memberOf(feat);
+    if (memberHead) {
+      memberHead.textContent = memberOf(feat);
+      memberHead.classList.toggle("is-blank-mark", isBlankMember(memberOf(feat)));
+      if (isBlankMember(memberOf(feat))) {
+        memberHead.lang = "ja";
+        memberHead.setAttribute("translate", "no");
+        memberHead.setAttribute("aria-label", "Blank");
+      } else {
+        memberHead.removeAttribute("lang");
+        memberHead.removeAttribute("translate");
+        memberHead.removeAttribute("aria-label");
+      }
+    }
 
     var prog = isInProgress(feat);
     var layout = el("div", "fv-layout");

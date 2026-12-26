@@ -1487,6 +1487,9 @@ button.lib-tile {
   border-color: #e7c56a;
   color: #f6e2a8;
   letter-spacing: 0.1em;
+  /* Keep the gold border crisp once the golden water rises behind the badge (high progress). */
+  background: rgba(8, 7, 12, 0.96);
+  box-shadow: 0 0 0 1.5px rgba(8, 7, 12, 0.92), 0 1px 5px rgba(0, 0, 0, 0.6);
 }
 
 .fv-cover-wrap .lib-badge-progress {

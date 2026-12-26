@@ -68,7 +68,18 @@
     water.append(el("span", "gold-wave gold-wave--front"));
     water.append(el("span", "gold-water-body"));
     water.append(el("span", "gold-water-caustic"));
-    water.append(el("span", "gold-water-pct", Math.round(progressOf(feat)) + "%"));
+    var pct = el("span", "gold-water-pct", Math.round(progressOf(feat)) + "%");
+    if (progressOf(feat) < 30) {
+      /* Too little water to hold the number: keep the water at its true level
+         and show the percentage centered on the cover instead of clipping it. */
+      pct.classList.add("is-low");
+      var value = el("span", "gold-water-pct-value", pct.textContent);
+      pct.replaceChildren(value);
+      var group = document.createDocumentFragment();
+      group.append(water, pct);
+      return group;
+    }
+    water.append(pct);
     return water;
   }
 
@@ -401,7 +412,11 @@
     button.append(art);
     var meta = el("span", "lib-meta");
     meta.append(el("span", "lib-title", feat.game));
-    meta.append(el("span", "lib-feat", prog ? "In progress \u00b7 " + (filled(feat.progressLabel) ? feat.progressLabel.trim() : Math.round(progressOf(feat)) + "%") : feat.feat));
+    var sub = el("span", "lib-feat", prog ? "In progress \u00b7 " + (filled(feat.progressLabel) ? feat.progressLabel.trim() : Math.round(progressOf(feat)) + "%") : feat.feat);
+    if (prog && filled(feat.progressLabel)) {
+      sub.replaceChildren(el("span", "lib-feat-status", "In progress"), el("span", "lib-feat-sep", " \u00b7 "), el("span", "lib-feat-count", feat.progressLabel.trim()));
+    }
+    meta.append(sub);
     art.append(el("span", "lib-sheen"));
     button.append(meta);
     button.addEventListener("click", function () { openFeat(feat, button); });

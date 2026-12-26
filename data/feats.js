@@ -131,6 +131,30 @@ window.BLANK_HALL = {
           "height": 544
         }
       ]
+    },
+    {
+      "id": "003",
+      "member": "「　」",
+      "status": "in-progress",
+      "verified": false,
+      "progress": 2.0833,
+      "progressDone": 1,
+      "progressTotal": 48,
+      "progressLabel": "1 / 48 trophies",
+      "game": "ODIN SPHERE: LEIFTHRASIR",
+      "feat": "Platinum (48/48 trophies, offline)",
+      "date": "2026-12-26",
+      "time": "9:49 AM ET",
+      "platform": "PS Vita",
+      "stats": "Refined Mode,\nSweet difficulty",
+      "tags": ["Trophy hunt"],
+      "details": "Working toward the Platinum, all 48 trophies offline. Valkyrie was unlocked on Dec 26, 2026 in Refined Mode on Sweet difficulty.",
+      "cover": {
+        "src": "assets/covers/003-odin-sphere-leifthrasir.jpg",
+        "alt": "ODIN SPHERE: LEIFTHRASIR cover art.",
+        "width": 600,
+        "height": 900
+      }
     }
   ]
 };

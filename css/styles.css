@@ -1821,3 +1821,54 @@ button.lib-tile {
 #hall .lede {
   max-width: none;
 }
+
+/* Low progress: the gold water stays at its true level, and the percentage is
+   centered on the cover so it is fully visible. */
+.gold-water-pct.is-low {
+  inset: 0;
+  color: #f6e2a8;
+  text-shadow: none;
+  pointer-events: none;
+}
+
+.gold-water-pct.is-low > .gold-water-pct-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.6rem;
+  padding: 0.3rem 0.65rem 0.35rem;
+  background: rgba(8, 7, 12, 0.88);
+  border: 1px solid rgba(231, 197, 106, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+
+.fv-details {
+  text-wrap: pretty;
+}
+
+.fv-facts dd {
+  white-space: pre-line;
+}
+
+@media (max-width: 359px) {
+  .lib-feat-status,
+  .lib-feat-count {
+    display: block;
+  }
+
+  .lib-feat-sep {
+    display: none;
+  }
+
+  .fv-chips {
+    gap: 0.3rem;
+  }
+
+  .fv-chips .fv-chip {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+}

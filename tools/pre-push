@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Setup: install -m 755 tools/pre-push "$(git rev-parse --git-path hooks)/pre-push"
+# Emergency bypass: SKIP_VISUAL_CHECK=1 git push ...
+set -euo pipefail
+
+if [[ "${SKIP_VISUAL_CHECK:-}" == "1" ]]; then
+  echo "pre-push: WARNING: skipping visual check because SKIP_VISUAL_CHECK=1" >&2
+  exit 0
+fi
+
+root=$(git rev-parse --show-toplevel)
+temp=$(mktemp -d /tmp/blank-prepush.XXXXXX)
+trap 'rm -rf "$temp"' EXIT
+trap 'exit 1' INT TERM
+
+commits=()
+while read -r local_ref local_oid remote_ref remote_oid; do
+  [[ -n "${local_oid:-}" ]] || continue
+  # Deleting a remote ref does not publish a site.
+  if [[ "$local_oid" =~ ^0+$ ]]; then
+    continue
+  fi
+  if ! commit=$(git rev-parse --verify --quiet "$local_oid^{commit}"); then
+    echo "pre-push: $local_ref does not point to a commit; refusing to push." >&2
+    exit 1
+  fi
+  duplicate=0
+  for existing in "${commits[@]}"; do
+    if [[ "$existing" == "$commit" ]]; then duplicate=1; fi
+  done
+  if [[ "$duplicate" == 0 ]]; then commits+=("$commit"); fi
+done
+
+if [[ ${#commits[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "pre-push: uncommitted changes exist; checking the committed content being pushed." >&2
+fi
+
+while IFS= read -r var; do unset "$var"; done < <(git rev-parse --local-env-vars)
+
+for commit in "${commits[@]}"; do
+  snapshot="$temp/$commit"
+  mkdir -p "$snapshot"
+  git -C "$root" archive --format=tar "$commit" | tar -x -C "$snapshot"
+
+  output="$root/visual-checks"
+  if [[ ${#commits[@]} -gt 1 ]]; then
+    output="$root/visual-checks/commit-${commit:0:12}"
+  fi
+
+  script="$root/tools/visual-check.py"
+  if [[ ! -f "$script" ]]; then
+    script="$snapshot/tools/visual-check.py"
+  fi
+  if [[ ! -f "$script" ]]; then
+    echo "pre-push: visual check script is missing; push blocked." >&2
+    exit 1
+  fi
+
+  echo "pre-push: checking commit ${commit:0:12} on desktop and mobile..." >&2
+  status=0
+  PYTHONDONTWRITEBYTECODE=1 VISUAL_CHECK_COMMIT="$commit" \
+      python3 "$script" --root "$snapshot" --output "$output" </dev/null || status=$?
+
+  # Replace the temporary snapshot path in the saved report.
+  python3 - "$output" "$commit" <<'PY'
+import json, sys
+from pathlib import Path
+report = Path(sys.argv[1]) / "report.json"
+if report.exists():
+    data = json.loads(report.read_text())
+    if data.get("commit") == sys.argv[2]:
+        data["root"] = "git commit " + sys.argv[2]
+        report.write_text(json.dumps(data, indent=2) + "\n")
+PY
+
+  if [[ "$status" -ne 0 ]]; then
+    echo "pre-push: visual check failed; push blocked. Review $output" >&2
+    echo "Emergency bypass: SKIP_VISUAL_CHECK=1 git push ..." >&2
+    exit 1
+  fi
+done
